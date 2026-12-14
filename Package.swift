@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "FIPS 186-5", targets: ["FIPS 186-5"])
+        .library(name: "NIST FIPS 186-5", targets: ["NIST FIPS 186-5"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/nist-fips", branch: "main"),
@@ -27,7 +27,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "FIPS 186-5",
+            name: "NIST FIPS 186-5",
             dependencies: [
                 .product(name: "NIST FIPS", package: "nist-fips"),
                 .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
@@ -35,9 +35,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "FIPS 186-5 Tests",
+            name: "NIST FIPS 186-5 Tests",
             dependencies: [
-                .target(name: "FIPS 186-5")
+                .target(name: "NIST FIPS 186-5")
             ]
         ),
     ],

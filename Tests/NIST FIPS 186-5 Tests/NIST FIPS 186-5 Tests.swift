@@ -1,4 +1,4 @@
-import FIPS_186_5
+import NIST_FIPS_186_5
 import Testing
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
