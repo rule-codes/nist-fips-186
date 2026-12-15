@@ -1,0 +1,15 @@
+extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
+
+    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+
+        case coordinateLength(Int)
+
+        case encoding
+
+        case coordinate
+
+        case notOnCurve
+
+        case signatureLength(Int)
+    }
+}
