@@ -24,6 +24,12 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             self.point = point
         }
 
+        init(x: [UInt8], y: [UInt8], point: Point) {
+            self.x = x
+            self.y = y
+            self.point = point
+        }
+
         public init(uncompressed bytes: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P256.Error) {
             guard bytes.count == 65, bytes[0] == 0x04 else { throw .encoding }
             try self.init(x: Array(bytes[1..<33]), y: Array(bytes[33..<65]))

@@ -1,0 +1,43 @@
+internal import IETF_RFC_2104
+
+extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
+
+    struct Nonces {
+
+        var k: [UInt8]
+
+        var v: [UInt8]
+
+        var started = false
+
+        init(key: [UInt8], digest: [UInt8]) {
+            let hmac = IETF.RFC.`2104`.HMAC(.sha256)
+            k = [UInt8](repeating: 0x00, count: 32)
+            v = [UInt8](repeating: 0x01, count: 32)
+            k = hmac.code(for: v + [0x00] + key + digest, key: k)
+            v = hmac.code(for: v, key: k)
+            k = hmac.code(for: v + [0x01] + key + digest, key: k)
+            v = hmac.code(for: v, key: k)
+        }
+    }
+}
+
+extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey.Nonces {
+
+    mutating func next() -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
+        let hmac = IETF.RFC.`2104`.HMAC(.sha256)
+        let order = NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus.order.m
+        while true {
+            if started {
+                k = hmac.code(for: v + [0x00], key: k)
+                v = hmac.code(for: v, key: k)
+            }
+            started = true
+            v = hmac.code(for: v, key: k)
+            let candidate = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: v)
+            if !candidate.isZero, candidate.isLess(than: order) {
+                return candidate
+            }
+        }
+    }
+}

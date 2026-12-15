@@ -11,6 +11,11 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
             self.s = try Self.component(s)
         }
 
+        init(r: Limbs, s: Limbs) {
+            self.r = r.bigEndian
+            self.s = s.bigEndian
+        }
+
         public init(rawRepresentation bytes: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P256.Error) {
             guard bytes.count == 64 else { throw .signatureLength(bytes.count) }
             self.r = Array(bytes[0..<32])

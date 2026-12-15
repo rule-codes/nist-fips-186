@@ -52,6 +52,28 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
 
     var isZero: Bool { l0 | l1 | l2 | l3 == 0 }
 
+    var bigEndian: [UInt8] {
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(32)
+        for index in stride(from: 3, through: 0, by: -1) {
+            let word = self[index]
+            for shift in stride(from: 56, through: 0, by: -8) {
+                bytes.append(UInt8(truncatingIfNeeded: word >> UInt64(shift)))
+            }
+        }
+        return bytes
+    }
+
+    func selecting(_ other: Self, where condition: Bool) -> Self {
+        let mask = 0 &- UInt64(condition ? 1 : 0)
+        return Self(
+            l0 ^ (mask & (l0 ^ other.l0)),
+            l1 ^ (mask & (l1 ^ other.l1)),
+            l2 ^ (mask & (l2 ^ other.l2)),
+            l3 ^ (mask & (l3 ^ other.l3))
+        )
+    }
+
     func bit(_ index: Int) -> Bool {
         self[index / 64] >> UInt64(index % 64) & 1 == 1
     }

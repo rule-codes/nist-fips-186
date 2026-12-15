@@ -11,5 +11,9 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
         case notOnCurve
 
         case signatureLength(Int)
+
+        case scalarLength(Int)
+
+        case scalar
     }
 }

@@ -85,4 +85,35 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
         let inverse = f.invert(z)
         return f.standard(f.multiply(x, f.multiply(inverse, inverse)))
     }
+
+    var affine: (x: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, y: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) {
+        let f = Self.field
+        let inverse = f.invert(z)
+        let inverse2 = f.multiply(inverse, inverse)
+        let inverse3 = f.multiply(inverse2, inverse)
+        return (f.standard(f.multiply(x, inverse2)), f.standard(f.multiply(y, inverse3)))
+    }
+
+    func selecting(_ other: Self, where condition: Bool) -> Self {
+        Self(
+            x: x.selecting(other.x, where: condition),
+            y: y.selecting(other.y, where: condition),
+            z: z.selecting(other.z, where: condition)
+        )
+    }
+
+    func multiplied(by scalar: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> Self {
+        var r0 = Self.infinity
+        var r1 = self
+        for index in stride(from: 255, through: 0, by: -1) {
+            let bit = scalar.bit(index)
+            let a = r0.selecting(r1, where: bit)
+            let b = r1.selecting(r0, where: bit)
+            let sum = a.adding(b)
+            let double = a.doubled()
+            r0 = double.selecting(sum, where: bit)
+            r1 = sum.selecting(double, where: bit)
+        }
+        return r0
+    }
 }

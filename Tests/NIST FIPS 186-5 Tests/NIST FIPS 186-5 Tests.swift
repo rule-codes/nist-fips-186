@@ -72,3 +72,70 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
         }
     }
 }
+
+extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
+    @Suite
+    struct Test {
+
+        typealias Key = NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey
+
+        static let key = hex("c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721")
+
+        @Test
+        func `the RFC 6979 key has the public key of appendix A.2.5`() throws {
+            let key = try Key(rawRepresentation: Self.key)
+            let ux = hex("60fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb6")
+            let uy = hex("7903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299")
+            #expect(key.publicKey == (try NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey(x: ux, y: uy)))
+            #expect(key.rawRepresentation == Self.key)
+        }
+
+        @Test(arguments: [
+            (
+                "sample",
+                "efd48b2aacb6a8fd1140dd9cd45e81d69d2c877b56aaf991c34d0ea84eaf3716",
+                "f7cb1c942d657c41d436c7a1b6e29f65f3e900dbb9aff4064dc4ab2f843acda8"
+            ),
+            (
+                "test",
+                "f1abb023518351cd71d881567b1ea663ed3efcf6c5132b354f28d3b0b7d38367",
+                "019f4113742a2b14bd25926b49c649155f267e60d3814b4c0cc84250e46f0083"
+            ),
+        ])
+        func `signing with SHA-256 gives the signature of RFC 6979 appendix A.2.5`(
+            _ message: String,
+            _ r: String,
+            _ s: String
+        ) throws {
+            let key = try Key(rawRepresentation: Self.key)
+            let signature = key.signature(for: Array(message.utf8))
+            #expect(signature.r == hex(r))
+            #expect(signature.s == hex(s))
+            #expect(key.publicKey.isValidSignature(signature, for: Array(message.utf8)))
+        }
+
+        @Test
+        func `a signature of a digest verifies against that digest only`() throws {
+            let key = try Key(rawRepresentation: hex("0000000000000000000000000000000000000000000000000000000000000001"))
+            let digest = hex("bb5a52f42f9c9261ed4361f59422a1e30036e7c32b270c8807a419feca605023")
+            let signature = key.signature(digest: digest)
+            #expect(key.signature(digest: digest) == signature)
+            #expect(key.publicKey.isValidSignature(signature, digest: digest))
+            var other = digest
+            other[0] ^= 1
+            #expect(!key.publicKey.isValidSignature(signature, digest: other))
+        }
+
+        @Test
+        func `a scalar of zero, of n or more, or not 32 bytes long is refused`() {
+            let n = hex("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551")
+            #expect(throws: NIST.FIPS.`186`.`5`.ECDSA.P256.Error.scalar) {
+                try Key(rawRepresentation: [UInt8](repeating: 0, count: 32))
+            }
+            #expect(throws: NIST.FIPS.`186`.`5`.ECDSA.P256.Error.scalar) { try Key(rawRepresentation: n) }
+            #expect(throws: NIST.FIPS.`186`.`5`.ECDSA.P256.Error.scalarLength(31)) {
+                try Key(rawRepresentation: Array(n.dropFirst()))
+            }
+        }
+    }
+}
