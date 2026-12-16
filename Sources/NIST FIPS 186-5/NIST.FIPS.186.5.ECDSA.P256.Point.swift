@@ -11,7 +11,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
 
     private static var field: NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus { .field }
 
-    static let infinity = Self(x: field.one, y: field.one, z: .zero)
+    static let infinity = Self(x: .zero, y: field.one, z: .zero)
 
     static let generator = Self(
         x: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(0x79e7_30d4_18a9_143c, 0x75ba_95fc_5fed_b601, 0x79fb_732b_7762_2510, 0x1890_5f76_a537_55c6),
@@ -35,70 +35,110 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
     }
 
     func doubled() -> Self {
-        guard !isInfinity else { return self }
         let f = Self.field
-        let delta = f.multiply(z, z)
-        let gamma = f.multiply(y, y)
-        let beta = f.multiply(x, gamma)
-        let product = f.multiply(f.subtract(x, delta), f.add(x, delta))
-        let alpha = f.add(f.add(product, product), product)
-        let beta2 = f.add(beta, beta)
-        let beta4 = f.add(beta2, beta2)
-        let beta8 = f.add(beta4, beta4)
-        let x3 = f.subtract(f.multiply(alpha, alpha), beta8)
-        let yz = f.add(y, z)
-        let z3 = f.subtract(f.subtract(f.multiply(yz, yz), gamma), delta)
-        let gammaSquared = f.multiply(gamma, gamma)
-        let gammaSquared2 = f.add(gammaSquared, gammaSquared)
-        let gammaSquared4 = f.add(gammaSquared2, gammaSquared2)
-        let gammaSquared8 = f.add(gammaSquared4, gammaSquared4)
-        let y3 = f.subtract(f.multiply(alpha, f.subtract(beta4, x3)), gammaSquared8)
+        let b = Self.b
+        var t0 = f.multiply(x, x)
+        let t1 = f.multiply(y, y)
+        var t2 = f.multiply(z, z)
+        var t3 = f.multiply(x, y)
+        t3 = f.add(t3, t3)
+        var z3 = f.multiply(x, z)
+        z3 = f.add(z3, z3)
+        var y3 = f.multiply(b, t2)
+        y3 = f.subtract(y3, z3)
+        var x3 = f.add(y3, y3)
+        y3 = f.add(x3, y3)
+        x3 = f.subtract(t1, y3)
+        y3 = f.add(t1, y3)
+        y3 = f.multiply(x3, y3)
+        x3 = f.multiply(x3, t3)
+        t3 = f.add(t2, t2)
+        t2 = f.add(t2, t3)
+        z3 = f.multiply(b, z3)
+        z3 = f.subtract(z3, t2)
+        z3 = f.subtract(z3, t0)
+        t3 = f.add(z3, z3)
+        z3 = f.add(z3, t3)
+        t3 = f.add(t0, t0)
+        t0 = f.add(t3, t0)
+        t0 = f.subtract(t0, t2)
+        t0 = f.multiply(t0, z3)
+        y3 = f.add(y3, t0)
+        t0 = f.multiply(y, z)
+        t0 = f.add(t0, t0)
+        z3 = f.multiply(t0, z3)
+        x3 = f.subtract(x3, z3)
+        z3 = f.multiply(t0, t1)
+        z3 = f.add(z3, z3)
+        z3 = f.add(z3, z3)
         return Self(x: x3, y: y3, z: z3)
     }
 
     func adding(_ other: Self) -> Self {
-        if isInfinity { return other }
-        if other.isInfinity { return self }
         let f = Self.field
-        let z1z1 = f.multiply(z, z)
-        let z2z2 = f.multiply(other.z, other.z)
-        let u1 = f.multiply(x, z2z2)
-        let u2 = f.multiply(other.x, z1z1)
-        let s1 = f.multiply(y, f.multiply(other.z, z2z2))
-        let s2 = f.multiply(other.y, f.multiply(z, z1z1))
-        let h = f.subtract(u2, u1)
-        let r = f.subtract(s2, s1)
-        if h.isZero {
-            return r.isZero ? doubled() : .infinity
-        }
-        let hh = f.multiply(h, h)
-        let hhh = f.multiply(h, hh)
-        let v = f.multiply(u1, hh)
-        let x3 = f.subtract(f.subtract(f.multiply(r, r), hhh), f.add(v, v))
-        let y3 = f.subtract(f.multiply(r, f.subtract(v, x3)), f.multiply(s1, hhh))
-        let z3 = f.multiply(f.multiply(z, other.z), h)
+        let b = Self.b
+        var t0 = f.multiply(x, other.x)
+        var t1 = f.multiply(y, other.y)
+        var t2 = f.multiply(z, other.z)
+        var t3 = f.add(x, y)
+        var t4 = f.add(other.x, other.y)
+        t3 = f.multiply(t3, t4)
+        t4 = f.add(t0, t1)
+        t3 = f.subtract(t3, t4)
+        t4 = f.add(y, z)
+        var x3 = f.add(other.y, other.z)
+        t4 = f.multiply(t4, x3)
+        x3 = f.add(t1, t2)
+        t4 = f.subtract(t4, x3)
+        x3 = f.add(x, z)
+        var y3 = f.add(other.x, other.z)
+        x3 = f.multiply(x3, y3)
+        y3 = f.add(t0, t2)
+        y3 = f.subtract(x3, y3)
+        var z3 = f.multiply(b, t2)
+        x3 = f.subtract(y3, z3)
+        z3 = f.add(x3, x3)
+        x3 = f.add(x3, z3)
+        z3 = f.subtract(t1, x3)
+        x3 = f.add(t1, x3)
+        y3 = f.multiply(b, y3)
+        t1 = f.add(t2, t2)
+        t2 = f.add(t1, t2)
+        y3 = f.subtract(y3, t2)
+        y3 = f.subtract(y3, t0)
+        t1 = f.add(y3, y3)
+        y3 = f.add(t1, y3)
+        t1 = f.add(t0, t0)
+        t0 = f.add(t1, t0)
+        t0 = f.subtract(t0, t2)
+        t1 = f.multiply(t4, y3)
+        t2 = f.multiply(t0, y3)
+        y3 = f.multiply(x3, z3)
+        y3 = f.add(y3, t2)
+        x3 = f.multiply(t3, x3)
+        x3 = f.subtract(x3, t1)
+        z3 = f.multiply(t4, z3)
+        t1 = f.multiply(t3, t0)
+        z3 = f.add(z3, t1)
         return Self(x: x3, y: y3, z: z3)
     }
 
     var affineX: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         let f = Self.field
-        let inverse = f.invert(z)
-        return f.standard(f.multiply(x, f.multiply(inverse, inverse)))
+        return f.standard(f.multiply(x, f.invert(z)))
     }
 
     var affine: (x: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, y: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) {
         let f = Self.field
         let inverse = f.invert(z)
-        let inverse2 = f.multiply(inverse, inverse)
-        let inverse3 = f.multiply(inverse2, inverse)
-        return (f.standard(f.multiply(x, inverse2)), f.standard(f.multiply(y, inverse3)))
+        return (f.standard(f.multiply(x, inverse)), f.standard(f.multiply(y, inverse)))
     }
 
-    func selecting(_ other: Self, where condition: Bool) -> Self {
+    func selecting(_ other: Self, where mask: UInt64) -> Self {
         Self(
-            x: x.selecting(other.x, where: condition),
-            y: y.selecting(other.y, where: condition),
-            z: z.selecting(other.z, where: condition)
+            x: x.selecting(other.x, where: mask),
+            y: y.selecting(other.y, where: mask),
+            z: z.selecting(other.z, where: mask)
         )
     }
 
@@ -106,13 +146,13 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Point {
         var r0 = Self.infinity
         var r1 = self
         for index in stride(from: 255, through: 0, by: -1) {
-            let bit = scalar.bit(index)
-            let a = r0.selecting(r1, where: bit)
-            let b = r1.selecting(r0, where: bit)
+            let mask = scalar.mask(bit: index)
+            let a = r0.selecting(r1, where: mask)
+            let b = r1.selecting(r0, where: mask)
             let sum = a.adding(b)
             let double = a.doubled()
-            r0 = double.selecting(sum, where: bit)
-            r1 = sum.selecting(double, where: bit)
+            r0 = double.selecting(sum, where: mask)
+            r1 = sum.selecting(double, where: mask)
         }
         return r0
     }

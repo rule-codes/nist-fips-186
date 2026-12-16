@@ -36,10 +36,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
         var nonces = Nonces(key: scalar.bigEndian, digest: e.bigEndian)
         while true {
             let k = nonces.next()
-            var r = NIST.FIPS.`186`.`5`.ECDSA.P256.Point.generator.multiplied(by: k).affineX
-            if !r.isLess(than: order.m) {
-                r = r.subtracting(order.m).difference
-            }
+            let r = NIST.FIPS.`186`.`5`.ECDSA.P256.Point.generator.multiplied(by: k).affineX.reduced(below: order.m)
             guard !r.isZero else { continue }
             let inverse = order.invert(order.montgomery(k))
             let product = order.multiply(order.montgomery(r), scalar)
@@ -53,6 +50,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
         let order = NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus.order
         let leftmost = Array(digest.prefix(32))
         let e = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: [UInt8](repeating: 0, count: 32 - leftmost.count) + leftmost)
-        return e.isLess(than: order.m) ? e : e.subtracting(order.m).difference
+        return e.reduced(below: order.m)
     }
 }

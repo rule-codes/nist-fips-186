@@ -40,42 +40,37 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus {
         var t4: UInt64 = 0
         var t5: UInt64 = 0
         var carry: UInt64 = 0
-        var overflow = false
+        var overflow: UInt64 = 0
         for index in 0..<4 {
             let word = b[index]
             (carry, t0) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(a.l0, word, t0, 0)
             (carry, t1) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(a.l1, word, t1, carry)
             (carry, t2) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(a.l2, word, t2, carry)
             (carry, t3) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(a.l3, word, t3, carry)
-            (t4, overflow) = t4.addingReportingOverflow(carry)
-            t5 = overflow ? 1 : 0
+            (t4, t5) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.add(t4, carry, 0)
 
             let q = t0 &* inverse
             (carry, _) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(q, m.l0, t0, 0)
             (carry, t0) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(q, m.l1, t1, carry)
             (carry, t1) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(q, m.l2, t2, carry)
             (carry, t2) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.multiplyAdd(q, m.l3, t3, carry)
-            (t3, overflow) = t4.addingReportingOverflow(carry)
-            t4 = t5 &+ (overflow ? 1 : 0)
+            (t3, overflow) = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.add(t4, carry, 0)
+            t4 = t5 &+ overflow
         }
         let result = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(t0, t1, t2, t3)
-        if t4 != 0 || !result.isLess(than: m) {
-            return result.subtracting(m).difference
-        }
-        return result
+        let (difference, borrow) = result.subtracting(m)
+        return difference.selecting(result, where: 0 &- (borrow & (t4 ^ 1)))
     }
 
     func add(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, _ b: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         let (sum, carry) = a.adding(b)
-        if carry || !sum.isLess(than: m) {
-            return sum.subtracting(m).difference
-        }
-        return sum
+        let (difference, borrow) = sum.subtracting(m)
+        return difference.selecting(sum, where: 0 &- (borrow & (carry ^ 1)))
     }
 
     func subtract(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs, _ b: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         let (difference, borrow) = a.subtracting(b)
-        return borrow ? difference.adding(m).sum : difference
+        return difference.adding(NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs.zero.selecting(m, where: 0 &- borrow)).sum
     }
 
     func montgomery(_ a: NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs) -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {

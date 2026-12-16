@@ -64,9 +64,8 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         return bytes
     }
 
-    func selecting(_ other: Self, where condition: Bool) -> Self {
-        let mask = 0 &- UInt64(condition ? 1 : 0)
-        return Self(
+    func selecting(_ other: Self, where mask: UInt64) -> Self {
+        Self(
             l0 ^ (mask & (l0 ^ other.l0)),
             l1 ^ (mask & (l1 ^ other.l1)),
             l2 ^ (mask & (l2 ^ other.l2)),
@@ -78,33 +77,33 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
         self[index / 64] >> UInt64(index % 64) & 1 == 1
     }
 
-    func isLess(than other: Self) -> Bool {
-        for index in stride(from: 3, through: 0, by: -1) where self[index] != other[index] {
-            return self[index] < other[index]
-        }
-        return false
+    func mask(bit index: Int) -> UInt64 {
+        0 &- (self[index / 64] >> UInt64(index % 64) & 1)
     }
 
-    func adding(_ other: Self) -> (sum: Self, carry: Bool) {
+    func isLess(than other: Self) -> Bool {
+        subtracting(other).borrow == 1
+    }
+
+    func reduced(below m: Self) -> Self {
+        let (difference, borrow) = subtracting(m)
+        return difference.selecting(self, where: 0 &- borrow)
+    }
+
+    func adding(_ other: Self) -> (sum: Self, carry: UInt64) {
         var sum = Self.zero
-        var carry = false
+        var carry: UInt64 = 0
         for index in 0..<4 {
-            let (partial, first) = self[index].addingReportingOverflow(other[index])
-            let (total, second) = partial.addingReportingOverflow(carry ? 1 : 0)
-            sum[index] = total
-            carry = first || second
+            (sum[index], carry) = Self.add(self[index], other[index], carry)
         }
         return (sum, carry)
     }
 
-    func subtracting(_ other: Self) -> (difference: Self, borrow: Bool) {
+    func subtracting(_ other: Self) -> (difference: Self, borrow: UInt64) {
         var difference = Self.zero
-        var borrow = false
+        var borrow: UInt64 = 0
         for index in 0..<4 {
-            let (partial, first) = self[index].subtractingReportingOverflow(other[index])
-            let (total, second) = partial.subtractingReportingOverflow(borrow ? 1 : 0)
-            difference[index] = total
-            borrow = first || second
+            (difference[index], borrow) = Self.subtract(self[index], other[index], borrow)
         }
         return (difference, borrow)
     }
@@ -112,10 +111,20 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
 
+    static func add(_ a: UInt64, _ b: UInt64, _ carry: UInt64) -> (sum: UInt64, carry: UInt64) {
+        let sum = a &+ b &+ carry
+        return (sum, ((a & b) | ((a | b) & ~sum)) >> 63)
+    }
+
+    static func subtract(_ a: UInt64, _ b: UInt64, _ borrow: UInt64) -> (difference: UInt64, borrow: UInt64) {
+        let difference = a &- b &- borrow
+        return (difference, ((~a & b) | (~(a ^ b) & difference)) >> 63)
+    }
+
     static func multiplyAdd(_ a: UInt64, _ b: UInt64, _ c: UInt64, _ d: UInt64) -> (high: UInt64, low: UInt64) {
         let product = a.multipliedFullWidth(by: b)
-        let (low, first) = product.low.addingReportingOverflow(c)
-        let (total, second) = low.addingReportingOverflow(d)
-        return (product.high &+ (first ? 1 : 0) &+ (second ? 1 : 0), total)
+        let (low, first) = add(product.low, c, 0)
+        let (total, second) = add(low, d, 0)
+        return (product.high &+ first &+ second, total)
     }
 }
