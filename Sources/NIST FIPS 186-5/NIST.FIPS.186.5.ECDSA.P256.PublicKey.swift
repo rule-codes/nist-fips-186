@@ -41,6 +41,16 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey {
 
     public var uncompressed: [UInt8] { [0x04] + x + y }
 
+    public func multiplied(
+        by key: NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey
+    ) throws(NIST.FIPS.`186`.`5`.ECDSA.P256.Error) -> Self {
+        let product = point.multiplied(by: key.scalar)
+        guard !product.isInfinity else { throw .infinity }
+        let affine = product.affine
+        guard let point = NIST.FIPS.`186`.`5`.ECDSA.P256.Point(x: affine.x, y: affine.y) else { throw .notOnCurve }
+        return Self(x: affine.x.bigEndian, y: affine.y.bigEndian, point: point)
+    }
+
     public func isValidSignature(_ signature: NIST.FIPS.`186`.`5`.ECDSA.P256.Signature, for message: [UInt8]) -> Bool {
         let digest = NIST.FIPS.`180`.`4`.SHA256.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
         return isValidSignature(signature, digest: digest)
