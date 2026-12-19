@@ -1,4 +1,4 @@
-# fips-186-5
+# nist-fips-186-5
 
 Use this package to check an ECDSA signature over the curve P-256 or P-384 (FIPS 186-5, section 6.4.2), such as a passkey's signature in WebAuthn or an ES256 JSON Web Signature. Make an `NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey` from the signer's coordinates, an `NIST.FIPS.`186`.`5`.ECDSA.P256.Signature` from `r` and `s`, and call `isValidSignature(_:for:)` with the message, or `isValidSignature(_:digest:)` with its hash. To sign, make an `NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey` from its 32-byte scalar and call `signature(for:)` with the message, or `signature(digest:)` with its hash. For P-384, `NIST.FIPS.`186`.`5`.ECDSA.P384.PublicKey` and `NIST.FIPS.`186`.`5`.ECDSA.P384.Signature` verify in the same way, over SHA-384 and 48-byte coordinates; P-384 has no signing. For a Diffie-Hellman key agreement, `multiplied(by:)` gives a P-256 public key times a private key; nist-sp-800-56a takes the shared secret from it.
 
