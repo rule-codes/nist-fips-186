@@ -34,7 +34,7 @@ let package = Package(
             name: "NIST FIPS 186-5",
             dependencies: [
                 .product(name: "NIST FIPS", package: "nist-fips"),
-                .product(name: "FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
                 .product(name: "Byte", package: "byte"),
             ]
