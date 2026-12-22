@@ -1,7 +1,7 @@
 internal import Byte
 internal import NIST_FIPS_180_4
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
+extension NIST.FIPS.`1865`.ECDSA.P384 {
 
     @frozen public struct PublicKey: Sendable, Hashable {
 
@@ -11,7 +11,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
 
         let point: Point
 
-        public init(x: [UInt8], y: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P384.Error) {
+        public init(x: [UInt8], y: [UInt8]) throws(NIST.FIPS.`1865`.ECDSA.P384.Error) {
             guard x.count == 48 else { throw .coordinateLength(x.count) }
             guard y.count == 48 else { throw .coordinateLength(y.count) }
             let field = Modulus.field.m
@@ -24,26 +24,26 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
             self.point = point
         }
 
-        public init(uncompressed bytes: [UInt8]) throws(NIST.FIPS.`186`.`5`.ECDSA.P384.Error) {
+        public init(uncompressed bytes: [UInt8]) throws(NIST.FIPS.`1865`.ECDSA.P384.Error) {
             guard bytes.count == 97, bytes[0] == 0x04 else { throw .encoding }
             try self.init(x: Array(bytes[1..<49]), y: Array(bytes[49..<97]))
         }
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P384.PublicKey {
+extension NIST.FIPS.`1865`.ECDSA.P384.PublicKey {
 
     public var uncompressed: [UInt8] { [0x04] + x + y }
 
-    public func isValidSignature(_ signature: NIST.FIPS.`186`.`5`.ECDSA.P384.Signature, for message: [UInt8]) -> Bool {
+    public func isValidSignature(_ signature: NIST.FIPS.`1865`.ECDSA.P384.Signature, for message: [UInt8]) -> Bool {
         let digest = NIST.FIPS.`180`.`4`.SHA384.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
         return isValidSignature(signature, digest: digest)
     }
 
-    public func isValidSignature(_ signature: NIST.FIPS.`186`.`5`.ECDSA.P384.Signature, digest: [UInt8]) -> Bool {
-        typealias Limbs = NIST.FIPS.`186`.`5`.ECDSA.P384.Limbs
-        typealias Point = NIST.FIPS.`186`.`5`.ECDSA.P384.Point
-        let order = NIST.FIPS.`186`.`5`.ECDSA.P384.Modulus.order
+    public func isValidSignature(_ signature: NIST.FIPS.`1865`.ECDSA.P384.Signature, digest: [UInt8]) -> Bool {
+        typealias Limbs = NIST.FIPS.`1865`.ECDSA.P384.Limbs
+        typealias Point = NIST.FIPS.`1865`.ECDSA.P384.Point
+        let order = NIST.FIPS.`1865`.ECDSA.P384.Modulus.order
 
         let r = Limbs(bigEndian: signature.r)
         let s = Limbs(bigEndian: signature.s)

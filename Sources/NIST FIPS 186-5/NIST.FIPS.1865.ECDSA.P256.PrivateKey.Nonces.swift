@@ -1,6 +1,6 @@
 internal import IETF_RFC_2104
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
+extension NIST.FIPS.`1865`.ECDSA.P256.PrivateKey {
 
     struct Nonces {
 
@@ -22,11 +22,11 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey.Nonces {
+extension NIST.FIPS.`1865`.ECDSA.P256.PrivateKey.Nonces {
 
-    mutating func next() -> NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs {
+    mutating func next() -> NIST.FIPS.`1865`.ECDSA.P256.Limbs {
         let hmac = IETF.RFC.`2104`.HMAC(.sha256)
-        let order = NIST.FIPS.`186`.`5`.ECDSA.P256.Modulus.order.m
+        let order = NIST.FIPS.`1865`.ECDSA.P256.Modulus.order.m
         while true {
             if started {
                 k = hmac.code(for: v + [0x00], key: k)
@@ -34,7 +34,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey.Nonces {
             }
             started = true
             v = hmac.code(for: v, key: k)
-            let candidate = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: v)
+            let candidate = NIST.FIPS.`1865`.ECDSA.P256.Limbs(bigEndian: v)
             if !candidate.isZero, candidate.isLess(than: order) {
                 return candidate
             }

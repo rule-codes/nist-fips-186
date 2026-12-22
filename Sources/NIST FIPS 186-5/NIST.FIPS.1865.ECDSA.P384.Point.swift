@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
+extension NIST.FIPS.`1865`.ECDSA.P384 {
 
     @usableFromInline struct Point: Sendable, Hashable {
         var x: Limbs
@@ -7,11 +7,11 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P384.Point {
+extension NIST.FIPS.`1865`.ECDSA.P384.Point {
 
-    typealias Limbs = NIST.FIPS.`186`.`5`.ECDSA.P384.Limbs
+    typealias Limbs = NIST.FIPS.`1865`.ECDSA.P384.Limbs
 
-    private static var field: NIST.FIPS.`186`.`5`.ECDSA.P384.Modulus { .field }
+    private static var field: NIST.FIPS.`1865`.ECDSA.P384.Modulus { .field }
 
     static let infinity = Self(x: field.one, y: field.one, z: .zero)
 

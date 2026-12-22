@@ -1,12 +1,12 @@
 import NIST_FIPS_186_5
 import Testing
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey {
+extension NIST.FIPS.`1865`.ECDSA.P256.PublicKey {
     @Suite
     struct `Multiplication Test` {
 
-        typealias PrivateKey = NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey
-        typealias PublicKey = NIST.FIPS.`186`.`5`.ECDSA.P256.PublicKey
+        typealias PrivateKey = NIST.FIPS.`1865`.ECDSA.P256.PrivateKey
+        typealias PublicKey = NIST.FIPS.`1865`.ECDSA.P256.PublicKey
 
         @Test
         func `a point times the key 1 is the point`() throws {

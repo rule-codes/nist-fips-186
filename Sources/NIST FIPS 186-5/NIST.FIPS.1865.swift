@@ -1,4 +1,5 @@
 public import NIST_FIPS
+
 extension NIST.FIPS {
-    @frozen public enum `186` {}
+    @frozen public enum `1865` {}
 }

@@ -1,7 +1,7 @@
 import NIST_FIPS_186_5
 import Testing
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
+extension NIST.FIPS.`1865`.ECDSA.P384 {
     @Suite
     struct Test {
 
