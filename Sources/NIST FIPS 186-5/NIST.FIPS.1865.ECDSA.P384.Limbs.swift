@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
+extension NIST.FIPS.`1865`.ECDSA.P384 {
 
     @usableFromInline struct Limbs: Sendable, Hashable {
         var l0: UInt64
@@ -31,7 +31,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P384.Limbs {
+extension NIST.FIPS.`1865`.ECDSA.P384.Limbs {
 
     static let zero = Self(0, 0, 0, 0, 0, 0)
 

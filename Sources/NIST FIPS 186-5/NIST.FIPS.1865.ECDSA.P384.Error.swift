@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
+extension NIST.FIPS.`1865`.ECDSA.P384 {
 
     @frozen public enum Error: Swift.Error, Equatable {
 
@@ -11,13 +11,7 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
         case notOnCurve
 
         case signatureLength(Int)
-
-        case scalarLength(Int)
-
-        case scalar
-
-        case infinity
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P256.Error: Swift.Hashable {}
+extension NIST.FIPS.`186`.`5`.ECDSA.P384.Error: Swift.Hashable {}
