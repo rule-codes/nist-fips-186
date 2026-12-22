@@ -54,7 +54,7 @@ extension NIST.FIPS.`1865`.ECDSA.P256.PrivateKey {
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey: Swift.Hashable {
+extension NIST.FIPS.`1865`.ECDSA.P256.PrivateKey: Swift.Hashable {
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.publicKey == rhs.publicKey

@@ -14,4 +14,4 @@ extension NIST.FIPS.`1865`.ECDSA.P384 {
     }
 }
 
-extension NIST.FIPS.`186`.`5`.ECDSA.P384.Error: Swift.Hashable {}
+extension NIST.FIPS.`1865`.ECDSA.P384.Error: Swift.Hashable {}
