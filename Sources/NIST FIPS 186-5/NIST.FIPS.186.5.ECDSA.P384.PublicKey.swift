@@ -3,7 +3,7 @@ internal import NIST_FIPS_180_4
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
 
-    @frozen public struct PublicKey: Sendable, Hashable {
+    @frozen public struct PublicKey: Hashable {
 
         public let x: [UInt8]
 

@@ -1,6 +1,6 @@
 extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
 
-    @frozen public struct Signature: Sendable, Hashable {
+    @frozen public struct Signature: Hashable {
 
         public let r: [UInt8]
 

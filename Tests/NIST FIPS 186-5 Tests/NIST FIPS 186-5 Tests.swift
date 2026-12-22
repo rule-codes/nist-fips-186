@@ -115,6 +115,15 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
         }
 
         @Test
+        func `two keys are equal when their scalars are equal`() throws {
+            let key = try Key(rawRepresentation: Self.key)
+            let other = try Key(rawRepresentation: [UInt8](repeating: 0, count: 31) + [1])
+            #expect(key == (try Key(rawRepresentation: Self.key)))
+            #expect(key != other)
+            #expect(Set([key, key, other]).count == 2)
+        }
+
+        @Test
         func `a signature of a digest verifies against that digest only`() throws {
             let key = try Key(rawRepresentation: hex("0000000000000000000000000000000000000000000000000000000000000001"))
             let digest = hex("bb5a52f42f9c9261ed4361f59422a1e30036e7c32b270c8807a419feca605023")

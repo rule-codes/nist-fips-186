@@ -60,18 +60,6 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P384.Limbs {
 
     var isZero: Bool { l0 | l1 | l2 | l3 | l4 | l5 == 0 }
 
-    var bigEndian: [UInt8] {
-        var bytes: [UInt8] = []
-        bytes.reserveCapacity(48)
-        for index in stride(from: 5, through: 0, by: -1) {
-            let word = self[index]
-            for shift in stride(from: 56, through: 0, by: -8) {
-                bytes.append(UInt8(truncatingIfNeeded: word >> UInt64(shift)))
-            }
-        }
-        return bytes
-    }
-
     func bit(_ index: Int) -> Bool {
         self[index / 64] >> UInt64(index % 64) & 1 == 1
     }

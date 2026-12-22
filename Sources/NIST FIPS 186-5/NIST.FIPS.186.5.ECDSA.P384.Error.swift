@@ -1,6 +1,6 @@
 extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
 
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
 
         case coordinateLength(Int)
 
@@ -13,3 +13,5 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P384 {
         case signatureLength(Int)
     }
 }
+
+extension NIST.FIPS.`186`.`5`.ECDSA.P384.Error: Swift.Hashable {}

@@ -3,7 +3,7 @@ internal import NIST_FIPS_180_4
 
 extension NIST.FIPS.`186`.`5`.ECDSA.P256 {
 
-    @frozen public struct PrivateKey: Sendable {
+    @frozen public struct PrivateKey {
 
         public let publicKey: PublicKey
 
@@ -51,5 +51,16 @@ extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey {
         let leftmost = Array(digest.prefix(32))
         let e = NIST.FIPS.`186`.`5`.ECDSA.P256.Limbs(bigEndian: [UInt8](repeating: 0, count: 32 - leftmost.count) + leftmost)
         return e.reduced(below: order.m)
+    }
+}
+
+extension NIST.FIPS.`186`.`5`.ECDSA.P256.PrivateKey: Swift.Hashable {
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.publicKey == rhs.publicKey
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(publicKey)
     }
 }
