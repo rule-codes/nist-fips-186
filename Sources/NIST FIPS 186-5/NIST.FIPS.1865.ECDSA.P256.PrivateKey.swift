@@ -26,7 +26,7 @@ extension NIST.FIPS.`1865`.ECDSA.P256.PrivateKey {
     public var rawRepresentation: [UInt8] { scalar.bigEndian }
 
     public func signature(for message: [UInt8]) -> NIST.FIPS.`1865`.ECDSA.P256.Signature {
-        let digest = NIST.FIPS.`180`.`4`.SHA256.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
+        let digest = NIST.FIPS.`180-4`.SHA256.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
         return signature(digest: digest)
     }
 
