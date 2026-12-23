@@ -1,5 +1,5 @@
 internal import Byte
-internal import NIST_FIPS_180_4
+internal import NIST_FIPS_180
 
 extension NIST.FIPS.`186`.ECDSA.P384 {
 
@@ -36,7 +36,7 @@ extension NIST.FIPS.`186`.ECDSA.P384.PublicKey {
     public var uncompressed: [UInt8] { [0x04] + x + y }
 
     public func isValidSignature(_ signature: NIST.FIPS.`186`.ECDSA.P384.Signature, for message: [UInt8]) -> Bool {
-        let digest = NIST.FIPS.`180-4`.SHA384.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
+        let digest = NIST.FIPS.`180`.SHA384.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
         return isValidSignature(signature, digest: digest)
     }
 

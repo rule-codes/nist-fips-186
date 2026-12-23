@@ -17,7 +17,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/nist-fips", branch: "main"),
         .package(
-            url: "https://github.com/rule-codes/nist-fips-180-4",
+            url: "https://github.com/rule-codes/nist-fips-180",
             branch: "main"
         ),
         .package(
@@ -34,7 +34,7 @@ let package = Package(
             name: "NIST FIPS 186",
             dependencies: [
                 .product(name: "NIST FIPS", package: "nist-fips"),
-                .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
+                .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
                 .product(name: "Byte", package: "byte"),
             ]
