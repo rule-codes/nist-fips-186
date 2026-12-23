@@ -1,6 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
-    import NIST_FIPS_186_5
+    import NIST_FIPS_186
     import Testing
 
     extension Allocations {
@@ -9,19 +9,19 @@
 
         @Test
         func `Signature keeps components of 32 bytes as given`() {
-            Self.record("NIST.FIPS.`186-5`.ECDSA.P256.Signature.init(r:s:)", expected: 0) {
-                do throws(NIST.FIPS.`186-5`.ECDSA.P256.Error) {
-                    Benchmark.consume(try NIST.FIPS.`186-5`.ECDSA.P256.Signature(r: Self.component, s: Self.component))
+            Self.record("NIST.FIPS.`186`.ECDSA.P256.Signature.init(r:s:)", expected: 0) {
+                do throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
+                    Benchmark.consume(try NIST.FIPS.`186`.ECDSA.P256.Signature(r: Self.component, s: Self.component))
                 } catch {}
             }
         }
 
         @Test
         func `Signature keeps components of 48 bytes as given`() {
-            Self.record("NIST.FIPS.`186-5`.ECDSA.P384.Signature.init(r:s:)", expected: 0) {
-                do throws(NIST.FIPS.`186-5`.ECDSA.P384.Error) {
+            Self.record("NIST.FIPS.`186`.ECDSA.P384.Signature.init(r:s:)", expected: 0) {
+                do throws(NIST.FIPS.`186`.ECDSA.P384.Error) {
                     Benchmark.consume(
-                        try NIST.FIPS.`186-5`.ECDSA.P384.Signature(r: Self.longComponent, s: Self.longComponent)
+                        try NIST.FIPS.`186`.ECDSA.P384.Signature(r: Self.longComponent, s: Self.longComponent)
                     )
                 } catch {}
             }

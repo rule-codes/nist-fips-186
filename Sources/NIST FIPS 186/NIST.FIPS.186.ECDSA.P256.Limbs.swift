@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186-5`.ECDSA.P256 {
+extension NIST.FIPS.`186`.ECDSA.P256 {
 
     @usableFromInline struct Limbs: Sendable, Hashable {
         var l0: UInt64
@@ -27,7 +27,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256 {
     }
 }
 
-extension NIST.FIPS.`186-5`.ECDSA.P256.Limbs {
+extension NIST.FIPS.`186`.ECDSA.P256.Limbs {
 
     static let zero = Self(0, 0, 0, 0)
 
@@ -109,7 +109,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256.Limbs {
     }
 }
 
-extension NIST.FIPS.`186-5`.ECDSA.P256.Limbs {
+extension NIST.FIPS.`186`.ECDSA.P256.Limbs {
 
     static func add(_ a: UInt64, _ b: UInt64, _ carry: UInt64) -> (sum: UInt64, carry: UInt64) {
         let sum = a &+ b &+ carry

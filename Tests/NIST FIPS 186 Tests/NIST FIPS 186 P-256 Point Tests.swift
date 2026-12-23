@@ -1,13 +1,13 @@
 import Testing
 
-@testable import NIST_FIPS_186_5
+@testable import NIST_FIPS_186
 
-extension NIST.FIPS.`186-5`.ECDSA.P256.Point {
+extension NIST.FIPS.`186`.ECDSA.P256.Point {
     @Suite
     struct Test {
 
-        typealias Point = NIST.FIPS.`186-5`.ECDSA.P256.Point
-        typealias Limbs = NIST.FIPS.`186-5`.ECDSA.P256.Limbs
+        typealias Point = NIST.FIPS.`186`.ECDSA.P256.Point
+        typealias Limbs = NIST.FIPS.`186`.ECDSA.P256.Limbs
 
         static let n = Limbs(bigEndian: hex("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551"))
 
@@ -46,7 +46,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256.Point {
             let point = Point.generator.multiplied(by: Limbs(bigEndian: hex(scalar)))
             #expect(point.affine.x.bigEndian == hex(x))
             #expect(point.affine.y.bigEndian == hex(y))
-            let key = try NIST.FIPS.`186-5`.ECDSA.P256.PrivateKey(rawRepresentation: hex(scalar))
+            let key = try NIST.FIPS.`186`.ECDSA.P256.PrivateKey(rawRepresentation: hex(scalar))
             #expect(key.publicKey.x == hex(x))
             #expect(key.publicKey.y == hex(y))
         }

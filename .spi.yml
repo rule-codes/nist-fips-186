@@ -2,4 +2,4 @@ version: 1
 builder:
   configs:
   - documentation_targets:
-    - FIPS 186-5
+    - NIST FIPS 186

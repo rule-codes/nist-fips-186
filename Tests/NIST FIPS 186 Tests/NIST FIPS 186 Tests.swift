@@ -1,7 +1,7 @@
-import NIST_FIPS_186_5
+import NIST_FIPS_186
 import Testing
 
-extension NIST.FIPS.`186-5`.ECDSA.P256 {
+extension NIST.FIPS.`186`.ECDSA.P256 {
     @Suite
     struct Test {
 
@@ -73,11 +73,11 @@ extension NIST.FIPS.`186-5`.ECDSA.P256 {
     }
 }
 
-extension NIST.FIPS.`186-5`.ECDSA.P256.PrivateKey {
+extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
     @Suite
     struct Test {
 
-        typealias Key = NIST.FIPS.`186-5`.ECDSA.P256.PrivateKey
+        typealias Key = NIST.FIPS.`186`.ECDSA.P256.PrivateKey
 
         static let key = hex("c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721")
 
@@ -86,7 +86,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256.PrivateKey {
             let key = try Key(rawRepresentation: Self.key)
             let ux = hex("60fed4ba255a9d31c961eb74c6356d68c049b8923b61fa6ce669622e60f29fb6")
             let uy = hex("7903fe1008b8bc99a41ae9e95628bc64f2f1b20c2d7e9f5177a3c294d4462299")
-            #expect(key.publicKey == (try NIST.FIPS.`186-5`.ECDSA.P256.PublicKey(x: ux, y: uy)))
+            #expect(key.publicKey == (try NIST.FIPS.`186`.ECDSA.P256.PublicKey(x: ux, y: uy)))
             #expect(key.rawRepresentation == Self.key)
         }
 
@@ -138,11 +138,11 @@ extension NIST.FIPS.`186-5`.ECDSA.P256.PrivateKey {
         @Test
         func `a scalar of zero, of n or more, or not 32 bytes long is refused`() {
             let n = hex("ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551")
-            #expect(throws: NIST.FIPS.`186-5`.ECDSA.P256.Error.scalar) {
+            #expect(throws: NIST.FIPS.`186`.ECDSA.P256.Error.scalar) {
                 try Key(rawRepresentation: [UInt8](repeating: 0, count: 32))
             }
-            #expect(throws: NIST.FIPS.`186-5`.ECDSA.P256.Error.scalar) { try Key(rawRepresentation: n) }
-            #expect(throws: NIST.FIPS.`186-5`.ECDSA.P256.Error.scalarLength(31)) {
+            #expect(throws: NIST.FIPS.`186`.ECDSA.P256.Error.scalar) { try Key(rawRepresentation: n) }
+            #expect(throws: NIST.FIPS.`186`.ECDSA.P256.Error.scalarLength(31)) {
                 try Key(rawRepresentation: Array(n.dropFirst()))
             }
         }

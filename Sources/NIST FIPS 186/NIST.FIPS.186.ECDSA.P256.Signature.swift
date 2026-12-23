@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186-5`.ECDSA.P256 {
+extension NIST.FIPS.`186`.ECDSA.P256 {
 
     @frozen public struct Signature: Hashable {
 
@@ -6,7 +6,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256 {
 
         public let s: [UInt8]
 
-        public init(r: [UInt8], s: [UInt8]) throws(NIST.FIPS.`186-5`.ECDSA.P256.Error) {
+        public init(r: [UInt8], s: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
             self.r = try Self.component(r)
             self.s = try Self.component(s)
         }
@@ -16,7 +16,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256 {
             self.s = s.bigEndian
         }
 
-        public init(rawRepresentation bytes: [UInt8]) throws(NIST.FIPS.`186-5`.ECDSA.P256.Error) {
+        public init(rawRepresentation bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
             guard bytes.count == 64 else { throw .signatureLength(bytes.count) }
             self.r = Array(bytes[0..<32])
             self.s = Array(bytes[32..<64])
@@ -24,11 +24,11 @@ extension NIST.FIPS.`186-5`.ECDSA.P256 {
     }
 }
 
-extension NIST.FIPS.`186-5`.ECDSA.P256.Signature {
+extension NIST.FIPS.`186`.ECDSA.P256.Signature {
 
     public var rawRepresentation: [UInt8] { r + s }
 
-    private static func component(_ bytes: [UInt8]) throws(NIST.FIPS.`186-5`.ECDSA.P256.Error) -> [UInt8] {
+    private static func component(_ bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) -> [UInt8] {
         guard bytes.count != 32 else { return bytes }
         let significant = bytes.drop { $0 == 0 }
         guard significant.count <= 32 else { throw .signatureLength(significant.count) }

@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "nist-fips-186-5",
+    name: "nist-fips-186",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "NIST FIPS 186-5", targets: ["NIST FIPS 186-5"])
+        .library(name: "NIST FIPS 186", targets: ["NIST FIPS 186"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/nist-fips", branch: "main"),
@@ -31,7 +31,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "NIST FIPS 186-5",
+            name: "NIST FIPS 186",
             dependencies: [
                 .product(name: "NIST FIPS", package: "nist-fips"),
                 .product(name: "NIST FIPS 180-4", package: "nist-fips-180-4"),
@@ -40,9 +40,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "NIST FIPS 186-5 Tests",
+            name: "NIST FIPS 186 Tests",
             dependencies: [
-                .target(name: "NIST FIPS 186-5")
+                .target(name: "NIST FIPS 186")
             ]
         ),
     ],

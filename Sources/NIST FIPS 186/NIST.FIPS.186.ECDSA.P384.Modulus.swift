@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186-5`.ECDSA.P384 {
+extension NIST.FIPS.`186`.ECDSA.P384 {
 
     struct Modulus: Sendable {
 
@@ -14,9 +14,9 @@ extension NIST.FIPS.`186-5`.ECDSA.P384 {
     }
 }
 
-extension NIST.FIPS.`186-5`.ECDSA.P384.Modulus {
+extension NIST.FIPS.`186`.ECDSA.P384.Modulus {
 
-    typealias Limbs = NIST.FIPS.`186-5`.ECDSA.P384.Limbs
+    typealias Limbs = NIST.FIPS.`186`.ECDSA.P384.Limbs
 
     static let field = Self(
         m: Limbs(0x0000_0000_ffff_ffff, 0xffff_ffff_0000_0000, 0xffff_ffff_ffff_fffe, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff),
@@ -44,15 +44,15 @@ extension NIST.FIPS.`186-5`.ECDSA.P384.Modulus {
             let word = b[index]
             carry = 0
             for limb in 0..<6 {
-                (carry, t[limb]) = NIST.FIPS.`186-5`.ECDSA.P256.Limbs.multiplyAdd(a[limb], word, t[limb], carry)
+                (carry, t[limb]) = NIST.FIPS.`186`.ECDSA.P256.Limbs.multiplyAdd(a[limb], word, t[limb], carry)
             }
             (t6, overflow) = t6.addingReportingOverflow(carry)
             t7 = overflow ? 1 : 0
 
             let q = t[0] &* inverse
-            (carry, _) = NIST.FIPS.`186-5`.ECDSA.P256.Limbs.multiplyAdd(q, m[0], t[0], 0)
+            (carry, _) = NIST.FIPS.`186`.ECDSA.P256.Limbs.multiplyAdd(q, m[0], t[0], 0)
             for limb in 1..<6 {
-                (carry, t[limb - 1]) = NIST.FIPS.`186-5`.ECDSA.P256.Limbs.multiplyAdd(q, m[limb], t[limb], carry)
+                (carry, t[limb - 1]) = NIST.FIPS.`186`.ECDSA.P256.Limbs.multiplyAdd(q, m[limb], t[limb], carry)
             }
             (t[5], overflow) = t6.addingReportingOverflow(carry)
             t6 = t7 &+ (overflow ? 1 : 0)

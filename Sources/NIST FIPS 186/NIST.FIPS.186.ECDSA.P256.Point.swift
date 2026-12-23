@@ -1,4 +1,4 @@
-extension NIST.FIPS.`186-5`.ECDSA.P256 {
+extension NIST.FIPS.`186`.ECDSA.P256 {
 
     @usableFromInline struct Point: Sendable, Hashable {
         var x: Limbs
@@ -7,23 +7,23 @@ extension NIST.FIPS.`186-5`.ECDSA.P256 {
     }
 }
 
-extension NIST.FIPS.`186-5`.ECDSA.P256.Point {
+extension NIST.FIPS.`186`.ECDSA.P256.Point {
 
-    private static var field: NIST.FIPS.`186-5`.ECDSA.P256.Modulus { .field }
+    private static var field: NIST.FIPS.`186`.ECDSA.P256.Modulus { .field }
 
     static let infinity = Self(x: .zero, y: field.one, z: .zero)
 
     static let generator = Self(
-        x: NIST.FIPS.`186-5`.ECDSA.P256.Limbs(0x79e7_30d4_18a9_143c, 0x75ba_95fc_5fed_b601, 0x79fb_732b_7762_2510, 0x1890_5f76_a537_55c6),
-        y: NIST.FIPS.`186-5`.ECDSA.P256.Limbs(0xddf2_5357_ce95_560a, 0x8b4a_b8e4_ba19_e45c, 0xd2e8_8688_dd21_f325, 0x8571_ff18_2588_5d85),
+        x: NIST.FIPS.`186`.ECDSA.P256.Limbs(0x79e7_30d4_18a9_143c, 0x75ba_95fc_5fed_b601, 0x79fb_732b_7762_2510, 0x1890_5f76_a537_55c6),
+        y: NIST.FIPS.`186`.ECDSA.P256.Limbs(0xddf2_5357_ce95_560a, 0x8b4a_b8e4_ba19_e45c, 0xd2e8_8688_dd21_f325, 0x8571_ff18_2588_5d85),
         z: field.one
     )
 
-    static let b = NIST.FIPS.`186-5`.ECDSA.P256.Limbs(0xd89c_df62_29c4_bddf, 0xacf0_05cd_7884_3090, 0xe5a2_20ab_f721_2ed6, 0xdc30_061d_0487_4834)
+    static let b = NIST.FIPS.`186`.ECDSA.P256.Limbs(0xd89c_df62_29c4_bddf, 0xacf0_05cd_7884_3090, 0xe5a2_20ab_f721_2ed6, 0xdc30_061d_0487_4834)
 
     var isInfinity: Bool { z.isZero }
 
-    init?(x: NIST.FIPS.`186-5`.ECDSA.P256.Limbs, y: NIST.FIPS.`186-5`.ECDSA.P256.Limbs) {
+    init?(x: NIST.FIPS.`186`.ECDSA.P256.Limbs, y: NIST.FIPS.`186`.ECDSA.P256.Limbs) {
         let f = Self.field
         guard x.isLess(than: f.m), y.isLess(than: f.m) else { return nil }
         let mx = f.montgomery(x)
@@ -123,12 +123,12 @@ extension NIST.FIPS.`186-5`.ECDSA.P256.Point {
         return Self(x: x3, y: y3, z: z3)
     }
 
-    var affineX: NIST.FIPS.`186-5`.ECDSA.P256.Limbs {
+    var affineX: NIST.FIPS.`186`.ECDSA.P256.Limbs {
         let f = Self.field
         return f.standard(f.multiply(x, f.invert(z)))
     }
 
-    var affine: (x: NIST.FIPS.`186-5`.ECDSA.P256.Limbs, y: NIST.FIPS.`186-5`.ECDSA.P256.Limbs) {
+    var affine: (x: NIST.FIPS.`186`.ECDSA.P256.Limbs, y: NIST.FIPS.`186`.ECDSA.P256.Limbs) {
         let f = Self.field
         let inverse = f.invert(z)
         return (f.standard(f.multiply(x, inverse)), f.standard(f.multiply(y, inverse)))
@@ -142,7 +142,7 @@ extension NIST.FIPS.`186-5`.ECDSA.P256.Point {
         )
     }
 
-    func multiplied(by scalar: NIST.FIPS.`186-5`.ECDSA.P256.Limbs) -> Self {
+    func multiplied(by scalar: NIST.FIPS.`186`.ECDSA.P256.Limbs) -> Self {
         var r0 = Self.infinity
         var r1 = self
         for index in stride(from: 255, through: 0, by: -1) {
