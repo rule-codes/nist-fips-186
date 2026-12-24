@@ -1,3 +1,5 @@
+import Byte
+import NIST_FIPS_180
 import NIST_FIPS_186
 import Testing
 
@@ -11,6 +13,33 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         static let y = hex(
             "8015d9b72d7d57244ea8ef9ac0c621896708a59367f9dfb9f54ca84b3f1c9db1288b231c3ae0d4fe7344fd2533264720"
         )
+
+        @Test(arguments: Wycheproof.P384.sha384)
+        func `Wycheproof ECDSA P-384 SHA-384 vectors`(_ test: Wycheproof.Test) throws {
+            let key = try PublicKey(x: hex(test.x), y: hex(test.y))
+            let verified: Bool
+            do {
+                let signature = try Signature(rawRepresentation: hex(test.signature))
+                verified = key.isValidSignature(signature, for: hex(test.message))
+            } catch {
+                verified = false
+            }
+            #expect(verified == test.valid)
+        }
+
+        @Test(arguments: Wycheproof.P384.sha512)
+        func `Wycheproof ECDSA P-384 SHA-512 vectors`(_ test: Wycheproof.Test) throws {
+            let key = try PublicKey(x: hex(test.x), y: hex(test.y))
+            let digest = NIST.FIPS.`180`.SHA512.digest(hex(test.message).map(Byte.init(_:))).bytes.map(\.underlying)
+            let verified: Bool
+            do {
+                let signature = try Signature(rawRepresentation: hex(test.signature))
+                verified = key.isValidSignature(signature, digest: digest)
+            } catch {
+                verified = false
+            }
+            #expect(verified == test.valid)
+        }
 
         @Test(arguments: [
             (

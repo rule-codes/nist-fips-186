@@ -1,3 +1,5 @@
+import Byte
+import NIST_FIPS_180
 import NIST_FIPS_186
 import Testing
 
@@ -5,13 +7,27 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
     @Suite
     struct Test {
 
-        @Test(arguments: Wycheproof.tests)
+        @Test(arguments: Wycheproof.P256.sha256)
         func `Wycheproof ECDSA P-256 SHA-256 vectors`(_ test: Wycheproof.Test) throws {
             let key = try PublicKey(x: hex(test.x), y: hex(test.y))
             let verified: Bool
             do {
                 let signature = try Signature(rawRepresentation: hex(test.signature))
                 verified = key.isValidSignature(signature, for: hex(test.message))
+            } catch {
+                verified = false
+            }
+            #expect(verified == test.valid)
+        }
+
+        @Test(arguments: Wycheproof.P256.sha512)
+        func `Wycheproof ECDSA P-256 SHA-512 vectors`(_ test: Wycheproof.Test) throws {
+            let key = try PublicKey(x: hex(test.x), y: hex(test.y))
+            let digest = NIST.FIPS.`180`.SHA512.digest(hex(test.message).map(Byte.init(_:))).bytes.map(\.underlying)
+            let verified: Bool
+            do {
+                let signature = try Signature(rawRepresentation: hex(test.signature))
+                verified = key.isValidSignature(signature, digest: digest)
             } catch {
                 verified = false
             }
@@ -63,7 +79,7 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
         @Test
         func `a hash longer than 256 bits is cut to its leftmost 256`() throws {
             let key = try PublicKey(x: Self.x, y: Self.y)
-            let test = try #require(Wycheproof.tests.first)
+            let test = try #require(Wycheproof.P256.sha256.first)
             let signature = try Signature(rawRepresentation: hex(test.signature))
             let digest = hex("bb5a52f42f9c9261ed4361f59422a1e30036e7c32b270c8807a419feca605023")
             #expect(key.isValidSignature(signature, digest: digest))
