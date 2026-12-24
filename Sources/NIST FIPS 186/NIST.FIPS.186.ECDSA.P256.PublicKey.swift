@@ -1,4 +1,5 @@
 internal import Byte
+internal import CPU
 internal import NIST_FIPS_180
 
 extension NIST.FIPS.`186`.ECDSA.P256 {
@@ -44,8 +45,8 @@ extension NIST.FIPS.`186`.ECDSA.P256.PublicKey {
     public func multiplied(
         by key: NIST.FIPS.`186`.ECDSA.P256.PrivateKey
     ) throws(NIST.FIPS.`186`.ECDSA.P256.Error) -> Self {
-        let product = point.multiplied(by: key.scalar)
-        guard !product.isInfinity else { throw .infinity }
+        let product = point.multiplied(by: key.scalar.marked)
+        guard CPU.Secret.release(product.z.union) != 0 else { throw .infinity }
         let affine = product.affine
         guard let point = NIST.FIPS.`186`.ECDSA.P256.Point(x: affine.x, y: affine.y) else { throw .notOnCurve }
         return Self(x: affine.x.bigEndian, y: affine.y.bigEndian, point: point)

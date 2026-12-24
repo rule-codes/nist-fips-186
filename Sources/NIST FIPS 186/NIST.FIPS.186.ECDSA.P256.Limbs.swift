@@ -1,3 +1,5 @@
+internal import CPU
+
 extension NIST.FIPS.`186`.ECDSA.P256 {
 
     @usableFromInline struct Limbs: Sendable, Hashable {
@@ -50,7 +52,17 @@ extension NIST.FIPS.`186`.ECDSA.P256.Limbs {
         }
     }
 
-    var isZero: Bool { l0 | l1 | l2 | l3 == 0 }
+    var union: UInt64 { l0 | l1 | l2 | l3 }
+
+    var isZero: Bool { union == 0 }
+
+    var marked: Self {
+        Self(CPU.Secret.mark(l0), CPU.Secret.mark(l1), CPU.Secret.mark(l2), CPU.Secret.mark(l3))
+    }
+
+    var released: Self {
+        Self(CPU.Secret.release(l0), CPU.Secret.release(l1), CPU.Secret.release(l2), CPU.Secret.release(l3))
+    }
 
     var bigEndian: [UInt8] {
         var bytes: [UInt8] = []

@@ -1,3 +1,4 @@
+internal import CPU
 internal import IETF_RFC_2104
 
 extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
@@ -35,7 +36,7 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey.Nonces {
             started = true
             v = hmac.code(for: v, key: k)
             let candidate = NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: v)
-            if !candidate.isZero, candidate.isLess(than: order) {
+            if CPU.Secret.release(candidate.union) != 0, CPU.Secret.release(candidate.subtracting(order).borrow) == 1 {
                 return candidate
             }
         }
