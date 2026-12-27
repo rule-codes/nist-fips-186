@@ -3,7 +3,7 @@ internal import NIST_FIPS_180
 
 extension NIST.FIPS.`186`.ECDSA.P256 {
 
-    public struct PrivateKey {
+    public struct PrivateKey: Sendable {
 
         public let publicKey: PublicKey
 
