@@ -20,13 +20,12 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         }
 
         init(bigEndian bytes: [UInt8]) {
-            self.init(0, 0, 0, 0, 0, 0)
             let leftmost = bytes.prefix(48)
-            var position = leftmost.count
-            for byte in leftmost {
-                position &-= 1
-                self[position / 8] = self[position / 8] << 8 | UInt64(byte)
+            func word(_ position: Int) -> UInt64 {
+                let end = max(leftmost.count - 8 * position, 0)
+                return leftmost[max(end - 8, 0)..<end].reduce(0) { $0 << 8 | UInt64($1) }
             }
+            self.init(word(0), word(1), word(2), word(3), word(4), word(5))
         }
     }
 }
@@ -87,12 +86,17 @@ extension NIST.FIPS.`186`.ECDSA.P384.Limbs {
     var bigEndian: [UInt8] {
         var bytes: [UInt8] = []
         bytes.reserveCapacity(48)
-        for index in stride(from: 5, through: 0, by: -1) {
-            let word = self[index]
+        func append(_ word: UInt64) {
             for shift in stride(from: 56, through: 0, by: -8) {
                 bytes.append(UInt8(truncatingIfNeeded: word >> shift))
             }
         }
+        append(l5)
+        append(l4)
+        append(l3)
+        append(l2)
+        append(l1)
+        append(l0)
         return bytes
     }
 
@@ -125,20 +129,24 @@ extension NIST.FIPS.`186`.ECDSA.P384.Limbs {
     }
 
     func adding(_ other: Self) -> (sum: Self, carry: UInt64) {
-        var sum = Self.zero
-        var carry: UInt64 = 0
-        for index in 0..<6 {
-            (sum[index], carry) = NIST.FIPS.`186`.ECDSA.P256.Limbs.add(self[index], other[index], carry)
-        }
-        return (sum, carry)
+        typealias Word = NIST.FIPS.`186`.ECDSA.P256.Limbs
+        let (w0, c0) = Word.add(l0, other.l0, 0)
+        let (w1, c1) = Word.add(l1, other.l1, c0)
+        let (w2, c2) = Word.add(l2, other.l2, c1)
+        let (w3, c3) = Word.add(l3, other.l3, c2)
+        let (w4, c4) = Word.add(l4, other.l4, c3)
+        let (w5, c5) = Word.add(l5, other.l5, c4)
+        return (Self(w0, w1, w2, w3, w4, w5), c5)
     }
 
     func subtracting(_ other: Self) -> (difference: Self, borrow: UInt64) {
-        var difference = Self.zero
-        var borrow: UInt64 = 0
-        for index in 0..<6 {
-            (difference[index], borrow) = NIST.FIPS.`186`.ECDSA.P256.Limbs.subtract(self[index], other[index], borrow)
-        }
-        return (difference, borrow)
+        typealias Word = NIST.FIPS.`186`.ECDSA.P256.Limbs
+        let (w0, c0) = Word.subtract(l0, other.l0, 0)
+        let (w1, c1) = Word.subtract(l1, other.l1, c0)
+        let (w2, c2) = Word.subtract(l2, other.l2, c1)
+        let (w3, c3) = Word.subtract(l3, other.l3, c2)
+        let (w4, c4) = Word.subtract(l4, other.l4, c3)
+        let (w5, c5) = Word.subtract(l5, other.l5, c4)
+        return (Self(w0, w1, w2, w3, w4, w5), c5)
     }
 }

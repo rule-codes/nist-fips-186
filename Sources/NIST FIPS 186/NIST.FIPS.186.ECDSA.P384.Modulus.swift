@@ -34,31 +34,47 @@ extension NIST.FIPS.`186`.ECDSA.P384.Modulus {
         exponent: Limbs(0xecec_196a_ccc5_2971, 0x581a_0db2_48b0_a77a, 0xc763_4d81_f437_2ddf, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff)
     )
 
+    @inline(never)
     func multiply(_ a: Limbs, _ b: Limbs) -> Limbs {
         typealias Word = NIST.FIPS.`186`.ECDSA.P256.Limbs
-        var t = Limbs.zero
+        var t0: UInt64 = 0
+        var t1: UInt64 = 0
+        var t2: UInt64 = 0
+        var t3: UInt64 = 0
+        var t4: UInt64 = 0
+        var t5: UInt64 = 0
         var t6: UInt64 = 0
         var t7: UInt64 = 0
         var carry: UInt64 = 0
         var overflow: UInt64 = 0
-        for index in 0..<6 {
-            let word = b[index]
-            carry = 0
-            for limb in 0..<6 {
-                (carry, t[limb]) = Word.multiplyAdd(a[limb], word, t[limb], carry)
-            }
+        func reduce(adding word: UInt64) {
+            (carry, t0) = Word.multiplyAdd(a.l0, word, t0, 0)
+            (carry, t1) = Word.multiplyAdd(a.l1, word, t1, carry)
+            (carry, t2) = Word.multiplyAdd(a.l2, word, t2, carry)
+            (carry, t3) = Word.multiplyAdd(a.l3, word, t3, carry)
+            (carry, t4) = Word.multiplyAdd(a.l4, word, t4, carry)
+            (carry, t5) = Word.multiplyAdd(a.l5, word, t5, carry)
             (t6, t7) = Word.add(t6, carry, 0)
 
-            let q = t[0] &* inverse
-            (carry, _) = Word.multiplyAdd(q, m[0], t[0], 0)
-            for limb in 1..<6 {
-                (carry, t[limb - 1]) = Word.multiplyAdd(q, m[limb], t[limb], carry)
-            }
-            (t[5], overflow) = Word.add(t6, carry, 0)
+            let q = t0 &* inverse
+            (carry, _) = Word.multiplyAdd(q, m.l0, t0, 0)
+            (carry, t0) = Word.multiplyAdd(q, m.l1, t1, carry)
+            (carry, t1) = Word.multiplyAdd(q, m.l2, t2, carry)
+            (carry, t2) = Word.multiplyAdd(q, m.l3, t3, carry)
+            (carry, t3) = Word.multiplyAdd(q, m.l4, t4, carry)
+            (carry, t4) = Word.multiplyAdd(q, m.l5, t5, carry)
+            (t5, overflow) = Word.add(t6, carry, 0)
             t6 = t7 &+ overflow
         }
-        let (difference, borrow) = t.subtracting(m)
-        return difference.selecting(t, where: 0 &- (borrow & (t6 ^ 1)))
+        reduce(adding: b.l0)
+        reduce(adding: b.l1)
+        reduce(adding: b.l2)
+        reduce(adding: b.l3)
+        reduce(adding: b.l4)
+        reduce(adding: b.l5)
+        let result = Limbs(t0, t1, t2, t3, t4, t5)
+        let (difference, borrow) = result.subtracting(m)
+        return difference.selecting(result, where: 0 &- (borrow & (t6 ^ 1)))
     }
 
     func add(_ a: Limbs, _ b: Limbs) -> Limbs {
