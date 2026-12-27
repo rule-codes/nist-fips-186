@@ -1,6 +1,6 @@
 # nist-fips-186
 
-Use this package to check an ECDSA signature over the curve P-256 (FIPS 186-5, section 6.4.2), such as a passkey's signature in WebAuthn or an ES256 JSON Web Signature.
+Use this package to check an ECDSA signature over the curve P-256 (FIPS 186-5, section 6.4.2), such as a passkey's signature in WebAuthn or an ES256 JSON Web Signature. It also checks ECDSA signatures over P-384, signs over P-256, and makes private keys and agrees on a point over both curves.
 
 Class: standard.
 
@@ -36,5 +36,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `NIST.FIPS.186.ECDSA.P256.Signature` (struct)
 - `NIST.FIPS.186.ECDSA.P384` (enum)
 - `NIST.FIPS.186.ECDSA.P384.Error` (enum)
+- `NIST.FIPS.186.ECDSA.P384.PrivateKey` (struct)
 - `NIST.FIPS.186.ECDSA.P384.PublicKey` (struct)
 - `NIST.FIPS.186.ECDSA.P384.Signature` (struct)
