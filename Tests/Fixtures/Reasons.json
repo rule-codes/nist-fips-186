@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/NIST FIPS 186/NIST.FIPS.186.ECDSA.P256.PrivateKey.swift NIST.FIPS.`186`.ECDSA.P256.PrivateKey.init call",
+    "digest": "9966806d47961a80",
+    "claim": "unnoticeable",
+    "reason": "CPU.Secret.mark(bytes.span.bytes) adds no instruction and changes no value: it only records for `rule codes secrets` that the key's bytes are secret, so the program without the call gives the same result for every input.",
+    "writer": 9854
+  }
+]

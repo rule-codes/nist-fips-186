@@ -70,6 +70,21 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         }
 
         @Test
+        func `a digest above n is taken modulo n`() throws {
+            let key = try PublicKey(x: Self.x, y: Self.y)
+            let signature = try Signature(
+                r: hex(
+                    "2ca8c560f92280756d4d4e5903043a370532b246669e6110b033f9ab150d51863208e24bd70ce3738d027638bbd54cd2"
+                ),
+                s: hex(
+                    "cef88e45d566d05c806b2def920810909da8cabb4642529047452da9b43ae9b39feb5ceca7366ee40b44ee867e6dfd21"
+                )
+            )
+            #expect(key.isValidSignature(signature, digest: [UInt8](repeating: 0xff, count: 48)))
+            #expect(!key.isValidSignature(signature, digest: [UInt8](repeating: 0xff, count: 47) + [0xfe]))
+        }
+
+        @Test
         func `a key is read from its uncompressed encoding, and a key off the curve is refused`() throws {
             let key = try PublicKey(uncompressed: [0x04] + Self.x + Self.y)
             #expect(key.uncompressed == [0x04] + Self.x + Self.y)
