@@ -109,6 +109,7 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
             #expect(throws: Error.signatureLength(49)) {
                 try Signature(r: [UInt8](repeating: 1, count: 49), s: [1])
             }
+            #expect(try Signature(r: n, s: [0] + n).rawRepresentation == n + n)
         }
     }
 }
