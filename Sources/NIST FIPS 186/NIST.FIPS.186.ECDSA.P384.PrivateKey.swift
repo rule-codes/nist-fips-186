@@ -2,11 +2,11 @@ internal import CPU
 
 extension NIST.FIPS.`186`.ECDSA.P384 {
 
-    @frozen public struct PrivateKey {
+    public struct PrivateKey: Sendable {
 
         public let publicKey: PublicKey
 
-        let scalar: Limbs
+        private let held: CPU.Secret.Held<Limbs>
 
         public init(rawRepresentation bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P384.Error) {
             guard bytes.count == 48 else { throw .scalarLength(bytes.count) }
@@ -19,12 +19,14 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
             let x = affine.x.released
             let y = affine.y.released
             self.publicKey = PublicKey(x: x.bigEndian, y: y.bigEndian, point: try Point(x: x, y: y))
-            self.scalar = scalar
+            self.held = CPU.Secret.Held(scalar)
         }
     }
 }
 
 extension NIST.FIPS.`186`.ECDSA.P384.PrivateKey {
+
+    var scalar: NIST.FIPS.`186`.ECDSA.P384.Limbs { held.value }
 
     public var rawRepresentation: [UInt8] { scalar.marked.bigEndian }
 }

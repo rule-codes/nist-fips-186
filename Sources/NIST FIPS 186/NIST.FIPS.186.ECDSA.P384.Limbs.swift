@@ -2,7 +2,7 @@ internal import CPU
 
 extension NIST.FIPS.`186`.ECDSA.P384 {
 
-    @usableFromInline struct Limbs: Sendable, Hashable {
+    @usableFromInline struct Limbs: Sendable, Hashable, BitwiseCopyable {
         var l0: UInt64
         var l1: UInt64
         var l2: UInt64
