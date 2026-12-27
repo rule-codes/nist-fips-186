@@ -17,11 +17,11 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
 
         init(bigEndian bytes: [UInt8]) {
             self.init(0, 0, 0, 0)
-            for byte in bytes.prefix(32) {
-                l3 = l3 << 8 | l2 >> 56
-                l2 = l2 << 8 | l1 >> 56
-                l1 = l1 << 8 | l0 >> 56
-                l0 = l0 << 8 | UInt64(byte)
+            let leftmost = bytes.prefix(32)
+            var position = leftmost.count
+            for byte in leftmost {
+                position &-= 1
+                self[position / 8] = self[position / 8] << 8 | UInt64(byte)
             }
         }
     }
