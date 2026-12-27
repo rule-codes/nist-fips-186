@@ -25,14 +25,14 @@ extension NIST.FIPS.`186`.ECDSA.P384.Point {
 
     var isInfinity: Bool { z.isZero }
 
-    init?(x: Limbs, y: Limbs) {
+    init(x: Limbs, y: Limbs) throws(NIST.FIPS.`186`.ECDSA.P384.Error) {
         let f = Self.field
-        guard x.isLess(than: f.m), y.isLess(than: f.m) else { return nil }
+        guard x.isLess(than: f.m), y.isLess(than: f.m) else { throw .coordinate }
         let mx = f.montgomery(x)
         let my = f.montgomery(y)
         let x3 = f.multiply(f.multiply(mx, mx), mx)
         let threeX = f.add(f.add(mx, mx), mx)
-        guard f.multiply(my, my) == f.add(f.subtract(x3, threeX), Self.b) else { return nil }
+        guard f.multiply(my, my) == f.add(f.subtract(x3, threeX), Self.b) else { throw .notOnCurve }
         self.init(x: mx, y: my, z: f.one)
     }
 

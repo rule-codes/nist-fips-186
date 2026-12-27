@@ -15,8 +15,6 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
         case scalarLength(Int)
 
         case scalar
-
-        case infinity
     }
 }
 

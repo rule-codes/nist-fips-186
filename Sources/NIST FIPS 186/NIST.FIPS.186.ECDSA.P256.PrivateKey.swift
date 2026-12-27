@@ -1,4 +1,3 @@
-internal import Byte
 internal import CPU
 internal import NIST_FIPS_180
 
@@ -20,8 +19,7 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
             let affine = Point.generator.multiplied(by: scalar).affine
             let x = affine.x.released
             let y = affine.y.released
-            guard let point = Point(x: x, y: y) else { throw .notOnCurve }
-            self.publicKey = PublicKey(x: x.bigEndian, y: y.bigEndian, point: point)
+            self.publicKey = PublicKey(x: x.bigEndian, y: y.bigEndian, point: try Point(x: x, y: y))
             self.scalar = scalar
         }
     }
@@ -32,32 +30,32 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
     public var rawRepresentation: [UInt8] { scalar.marked.bigEndian }
 
     public func signature(for message: [UInt8]) -> NIST.FIPS.`186`.ECDSA.P256.Signature {
-        let digest = NIST.FIPS.`180`.SHA256.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
+        let digest = [UInt8](bitPatterns: NIST.FIPS.`180`.SHA256.digest(message.span.bytes))
         return signature(digest: digest)
     }
 
     public func signature(digest: [UInt8]) -> NIST.FIPS.`186`.ECDSA.P256.Signature {
-        let order = NIST.FIPS.`186`.ECDSA.P256.Modulus.order
-        let scalar = scalar.marked
         let e = Self.integer(digest)
-        var nonces = Nonces(key: scalar.bigEndian, digest: e.bigEndian)
-        while true {
-            let k = nonces.next()
-            let r = NIST.FIPS.`186`.ECDSA.P256.Point.generator.multiplied(by: k).affineX.reduced(below: order.m).released
-            guard !r.isZero else { continue }
-            let inverse = order.invert(order.montgomery(k))
-            let product = order.multiply(order.montgomery(r), scalar)
-            let s = order.multiply(inverse, order.add(e, product)).released
-            guard !s.isZero else { continue }
-            return NIST.FIPS.`186`.ECDSA.P256.Signature(r: r, s: s)
-        }
+        var nonces = Nonces(key: scalar.marked.bigEndian, digest: e.bigEndian)
+        return nonces.first { k in signature(of: e, nonce: k) }
+    }
+
+    func signature(
+        of e: NIST.FIPS.`186`.ECDSA.P256.Limbs,
+        nonce k: NIST.FIPS.`186`.ECDSA.P256.Limbs
+    ) -> NIST.FIPS.`186`.ECDSA.P256.Signature? {
+        let order = NIST.FIPS.`186`.ECDSA.P256.Modulus.order
+        let r = NIST.FIPS.`186`.ECDSA.P256.Point.generator.multiplied(by: k).affineX.reduced(below: order.m).released
+        let inverse = order.invert(order.montgomery(k))
+        let product = order.multiply(order.montgomery(r), scalar.marked)
+        let s = order.multiply(inverse, order.add(e, product)).released
+        guard !r.isZero, !s.isZero else { return nil }
+        return NIST.FIPS.`186`.ECDSA.P256.Signature(r: r, s: s)
     }
 
     static func integer(_ digest: [UInt8]) -> NIST.FIPS.`186`.ECDSA.P256.Limbs {
         let order = NIST.FIPS.`186`.ECDSA.P256.Modulus.order
-        let leftmost = Array(digest.prefix(32))
-        let e = NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: [UInt8](repeating: 0, count: 32 - leftmost.count) + leftmost)
-        return e.reduced(below: order.m)
+        return NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: digest).reduced(below: order.m)
     }
 }
 

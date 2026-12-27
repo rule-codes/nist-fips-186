@@ -18,15 +18,15 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         }
 
         init(bigEndian bytes: [UInt8]) {
-            precondition(bytes.count == 48)
-            func word(_ index: Int) -> UInt64 {
-                var word: UInt64 = 0
-                for byte in bytes[(40 - 8 * index)..<(48 - 8 * index)] {
-                    word = word << 8 | UInt64(byte)
-                }
-                return word
+            self.init(0, 0, 0, 0, 0, 0)
+            for byte in bytes.prefix(48) {
+                l5 = l5 << 8 | l4 >> 56
+                l4 = l4 << 8 | l3 >> 56
+                l3 = l3 << 8 | l2 >> 56
+                l2 = l2 << 8 | l1 >> 56
+                l1 = l1 << 8 | l0 >> 56
+                l0 = l0 << 8 | UInt64(byte)
             }
-            self.init(word(0), word(1), word(2), word(3), word(4), word(5))
         }
     }
 }
@@ -61,7 +61,7 @@ extension NIST.FIPS.`186`.ECDSA.P384.Limbs {
     var isZero: Bool { l0 | l1 | l2 | l3 | l4 | l5 == 0 }
 
     func bit(_ index: Int) -> Bool {
-        self[index / 64] >> UInt64(index % 64) & 1 == 1
+        self[index / 64] &>> UInt64(truncatingIfNeeded: index) & 1 == 1
     }
 
     func isLess(than other: Self) -> Bool {

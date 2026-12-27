@@ -9,8 +9,6 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
 
         var v: [UInt8]
 
-        var started = false
-
         init(key: [UInt8], digest: [UInt8]) {
             let hmac = IETF.RFC.`2104`.HMAC(.sha256)
             k = [UInt8](repeating: 0x00, count: 32)
@@ -25,20 +23,19 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
 
 extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey.Nonces {
 
-    mutating func next() -> NIST.FIPS.`186`.ECDSA.P256.Limbs {
+    mutating func first<Result>(_ accept: (NIST.FIPS.`186`.ECDSA.P256.Limbs) -> Result?) -> Result {
         let hmac = IETF.RFC.`2104`.HMAC(.sha256)
         let order = NIST.FIPS.`186`.ECDSA.P256.Modulus.order.m
         while true {
-            if started {
-                k = hmac.code(for: v + [0x00], key: k)
-                v = hmac.code(for: v, key: k)
-            }
-            started = true
             v = hmac.code(for: v, key: k)
             let candidate = NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: v)
-            if CPU.Secret.release(candidate.union) != 0, CPU.Secret.release(candidate.subtracting(order).borrow) == 1 {
-                return candidate
+            if CPU.Secret.release(candidate.union) != 0, CPU.Secret.release(candidate.subtracting(order).borrow) == 1,
+                let result = accept(candidate)
+            {
+                return result
             }
+            k = hmac.code(for: v + [0x00], key: k)
+            v = hmac.code(for: v, key: k)
         }
     }
 }

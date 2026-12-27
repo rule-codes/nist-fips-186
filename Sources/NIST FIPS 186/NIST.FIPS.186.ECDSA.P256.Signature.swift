@@ -18,8 +18,8 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
 
         public init(rawRepresentation bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
             guard bytes.count == 64 else { throw .signatureLength(bytes.count) }
-            self.r = Array(bytes[0..<32])
-            self.s = Array(bytes[32..<64])
+            self.r = Array(bytes.prefix(32))
+            self.s = Array(bytes.suffix(32))
         }
     }
 }

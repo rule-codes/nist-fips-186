@@ -16,15 +16,13 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
         }
 
         init(bigEndian bytes: [UInt8]) {
-            precondition(bytes.count == 32)
-            func word(_ index: Int) -> UInt64 {
-                var word: UInt64 = 0
-                for byte in bytes[(24 - 8 * index)..<(32 - 8 * index)] {
-                    word = word << 8 | UInt64(byte)
-                }
-                return word
+            self.init(0, 0, 0, 0)
+            for byte in bytes.prefix(32) {
+                l3 = l3 << 8 | l2 >> 56
+                l2 = l2 << 8 | l1 >> 56
+                l1 = l1 << 8 | l0 >> 56
+                l0 = l0 << 8 | UInt64(byte)
             }
-            self.init(word(0), word(1), word(2), word(3))
         }
     }
 }
@@ -70,7 +68,7 @@ extension NIST.FIPS.`186`.ECDSA.P256.Limbs {
         for index in stride(from: 3, through: 0, by: -1) {
             let word = self[index]
             for shift in stride(from: 56, through: 0, by: -8) {
-                bytes.append(UInt8(truncatingIfNeeded: word >> UInt64(shift)))
+                bytes.append(UInt8(truncatingIfNeeded: word >> shift))
             }
         }
         return bytes
@@ -86,11 +84,11 @@ extension NIST.FIPS.`186`.ECDSA.P256.Limbs {
     }
 
     func bit(_ index: Int) -> Bool {
-        self[index / 64] >> UInt64(index % 64) & 1 == 1
+        self[index / 64] &>> UInt64(truncatingIfNeeded: index) & 1 == 1
     }
 
     func mask(bit index: Int) -> UInt64 {
-        0 &- (self[index / 64] >> UInt64(index % 64) & 1)
+        0 &- (self[index / 64] &>> UInt64(truncatingIfNeeded: index) & 1)
     }
 
     func isLess(than other: Self) -> Bool {

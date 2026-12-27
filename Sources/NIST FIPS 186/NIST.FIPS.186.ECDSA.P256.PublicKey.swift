@@ -1,5 +1,3 @@
-internal import Byte
-internal import CPU
 internal import NIST_FIPS_180
 
 extension NIST.FIPS.`186`.ECDSA.P256 {
@@ -15,14 +13,9 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
         public init(x: [UInt8], y: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
             guard x.count == 32 else { throw .coordinateLength(x.count) }
             guard y.count == 32 else { throw .coordinateLength(y.count) }
-            let field = Modulus.field.m
-            let lx = Limbs(bigEndian: x)
-            let ly = Limbs(bigEndian: y)
-            guard lx.isLess(than: field), ly.isLess(than: field) else { throw .coordinate }
-            guard let point = Point(x: lx, y: ly) else { throw .notOnCurve }
+            self.point = try Point(x: Limbs(bigEndian: x), y: Limbs(bigEndian: y))
             self.x = x
             self.y = y
-            self.point = point
         }
 
         init(x: [UInt8], y: [UInt8], point: Point) {
@@ -33,7 +26,7 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
 
         public init(uncompressed bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
             guard bytes.count == 65, bytes[0] == 0x04 else { throw .encoding }
-            try self.init(x: Array(bytes[1..<33]), y: Array(bytes[33..<65]))
+            try self.init(x: Array(bytes.dropFirst().prefix(32)), y: Array(bytes.suffix(32)))
         }
     }
 }
@@ -45,15 +38,13 @@ extension NIST.FIPS.`186`.ECDSA.P256.PublicKey {
     public func multiplied(
         by key: NIST.FIPS.`186`.ECDSA.P256.PrivateKey
     ) throws(NIST.FIPS.`186`.ECDSA.P256.Error) -> Self {
-        let product = point.multiplied(by: key.scalar.marked)
-        guard CPU.Secret.release(product.z.union) != 0 else { throw .infinity }
-        let affine = product.affine
-        guard let point = NIST.FIPS.`186`.ECDSA.P256.Point(x: affine.x, y: affine.y) else { throw .notOnCurve }
+        let affine = point.multiplied(by: key.scalar.marked).affine
+        let point = try NIST.FIPS.`186`.ECDSA.P256.Point(x: affine.x, y: affine.y)
         return Self(x: affine.x.bigEndian, y: affine.y.bigEndian, point: point)
     }
 
     public func isValidSignature(_ signature: NIST.FIPS.`186`.ECDSA.P256.Signature, for message: [UInt8]) -> Bool {
-        let digest = NIST.FIPS.`180`.SHA256.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
+        let digest = [UInt8](bitPatterns: NIST.FIPS.`180`.SHA256.digest(message.span.bytes))
         return isValidSignature(signature, digest: digest)
     }
 
@@ -64,8 +55,7 @@ extension NIST.FIPS.`186`.ECDSA.P256.PublicKey {
         let s = NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: signature.s)
         guard !r.isZero, !s.isZero, r.isLess(than: order.m), s.isLess(than: order.m) else { return false }
 
-        let leftmost = Array(digest.prefix(32))
-        var e = NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: [UInt8](repeating: 0, count: 32 - leftmost.count) + leftmost)
+        var e = NIST.FIPS.`186`.ECDSA.P256.Limbs(bigEndian: digest)
         if !e.isLess(than: order.m) {
             e = e.subtracting(order.m).difference
         }

@@ -1,4 +1,3 @@
-internal import Byte
 internal import NIST_FIPS_180
 
 extension NIST.FIPS.`186`.ECDSA.P384 {
@@ -14,19 +13,14 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         public init(x: [UInt8], y: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P384.Error) {
             guard x.count == 48 else { throw .coordinateLength(x.count) }
             guard y.count == 48 else { throw .coordinateLength(y.count) }
-            let field = Modulus.field.m
-            let lx = Limbs(bigEndian: x)
-            let ly = Limbs(bigEndian: y)
-            guard lx.isLess(than: field), ly.isLess(than: field) else { throw .coordinate }
-            guard let point = Point(x: lx, y: ly) else { throw .notOnCurve }
+            self.point = try Point(x: Limbs(bigEndian: x), y: Limbs(bigEndian: y))
             self.x = x
             self.y = y
-            self.point = point
         }
 
         public init(uncompressed bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P384.Error) {
             guard bytes.count == 97, bytes[0] == 0x04 else { throw .encoding }
-            try self.init(x: Array(bytes[1..<49]), y: Array(bytes[49..<97]))
+            try self.init(x: Array(bytes.dropFirst().prefix(48)), y: Array(bytes.suffix(48)))
         }
     }
 }
@@ -36,7 +30,7 @@ extension NIST.FIPS.`186`.ECDSA.P384.PublicKey {
     public var uncompressed: [UInt8] { [0x04] + x + y }
 
     public func isValidSignature(_ signature: NIST.FIPS.`186`.ECDSA.P384.Signature, for message: [UInt8]) -> Bool {
-        let digest = NIST.FIPS.`180`.SHA384.digest(message.map(Byte.init(_:))).bytes.map(\.underlying)
+        let digest = [UInt8](bitPatterns: NIST.FIPS.`180`.SHA384.digest(message.span.bytes))
         return isValidSignature(signature, digest: digest)
     }
 
@@ -49,8 +43,7 @@ extension NIST.FIPS.`186`.ECDSA.P384.PublicKey {
         let s = Limbs(bigEndian: signature.s)
         guard !r.isZero, !s.isZero, r.isLess(than: order.m), s.isLess(than: order.m) else { return false }
 
-        let leftmost = Array(digest.prefix(48))
-        var e = Limbs(bigEndian: [UInt8](repeating: 0, count: 48 - leftmost.count) + leftmost)
+        var e = Limbs(bigEndian: digest)
         if !e.isLess(than: order.m) {
             e = e.subtracting(order.m).difference
         }

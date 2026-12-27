@@ -81,7 +81,9 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
                 "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff"
             )
             #expect(throws: Error.coordinate) { try PublicKey(x: p, y: Self.y) }
+            #expect(throws: Error.coordinate) { try PublicKey(x: Self.x, y: p) }
             #expect(throws: Error.coordinateLength(32)) { try PublicKey(x: Array(Self.x.prefix(32)), y: Self.y) }
+            #expect(throws: Error.coordinateLength(49)) { try PublicKey(x: Self.x, y: [0] + Self.y) }
         }
 
         @Test

@@ -53,7 +53,9 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
             #expect(throws: Error.notOnCurve) { try PublicKey(x: Self.x, y: y) }
             let p = hex("ffffffff00000001000000000000000000000000ffffffffffffffffffffffff")
             #expect(throws: Error.coordinate) { try PublicKey(x: p, y: Self.y) }
+            #expect(throws: Error.coordinate) { try PublicKey(x: Self.x, y: p) }
             #expect(throws: Error.coordinateLength(31)) { try PublicKey(x: Array(Self.x.dropFirst()), y: Self.y) }
+            #expect(throws: Error.coordinateLength(33)) { try PublicKey(x: Self.x, y: [0] + Self.y) }
         }
 
         @Test
@@ -68,6 +70,7 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
             let signature = try Signature(r: [0x00, 0x01], s: [0x02])
             #expect(signature.r == [UInt8](repeating: 0, count: 31) + [0x01])
             #expect(signature.rawRepresentation.count == 64)
+            #expect(try Signature(r: Self.x, s: [0] + Self.y).rawRepresentation == Self.x + Self.y)
             #expect(throws: Error.signatureLength(33)) {
                 try Signature(r: [UInt8](repeating: 1, count: 33), s: [1])
             }
@@ -117,8 +120,13 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
                 "f1abb023518351cd71d881567b1ea663ed3efcf6c5132b354f28d3b0b7d38367",
                 "019f4113742a2b14bd25926b49c649155f267e60d3814b4c0cc84250e46f0083"
             ),
+            (
+                "wv[vnX",
+                "efd9073b652e76da1b5a019c0e4a2e3fa529b035a6abb91ef67f0ed7a1f21234",
+                "3db4706c9d9f4a4fe13bb5e08ef0fab53a57dbab2061c83a35fa411c68d2ba33"
+            ),
         ])
-        func `signing with SHA-256 gives the signature of RFC 6979 appendix A.2.5`(
+        func `signing gives the signatures of RFC 6979 appendix A.2.5, also when the first nonce is above n`(
             _ message: String,
             _ r: String,
             _ s: String
