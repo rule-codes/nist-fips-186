@@ -39,3 +39,11 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey.Nonces {
         }
     }
 }
+
+extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey.Nonces {
+
+    mutating func wipe() {
+        CPU.Secret.wipe(&k)
+        CPU.Secret.wipe(&v)
+    }
+}

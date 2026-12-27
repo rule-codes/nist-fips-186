@@ -3,11 +3,11 @@ internal import NIST_FIPS_180
 
 extension NIST.FIPS.`186`.ECDSA.P256 {
 
-    @frozen public struct PrivateKey {
+    public struct PrivateKey {
 
         public let publicKey: PublicKey
 
-        let scalar: Limbs
+        private let held: CPU.Secret.Held<Limbs>
 
         public init(rawRepresentation bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
             guard bytes.count == 32 else { throw .scalarLength(bytes.count) }
@@ -20,12 +20,14 @@ extension NIST.FIPS.`186`.ECDSA.P256 {
             let x = affine.x.released
             let y = affine.y.released
             self.publicKey = PublicKey(x: x.bigEndian, y: y.bigEndian, point: try Point(x: x, y: y))
-            self.scalar = scalar
+            self.held = CPU.Secret.Held(scalar)
         }
     }
 }
 
 extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
+
+    var scalar: NIST.FIPS.`186`.ECDSA.P256.Limbs { held.value }
 
     public var rawRepresentation: [UInt8] { scalar.marked.bigEndian }
 
@@ -36,7 +38,12 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
 
     public func signature(digest: [UInt8]) -> NIST.FIPS.`186`.ECDSA.P256.Signature {
         let e = Self.integer(digest)
-        var nonces = Nonces(key: scalar.marked.bigEndian, digest: e.bigEndian)
+        var key = scalar.marked.bigEndian
+        var nonces = Nonces(key: key, digest: e.bigEndian)
+        defer {
+            CPU.Secret.wipe(&key)
+            nonces.wipe()
+        }
         return nonces.first { k in signature(of: e, nonce: k) }
     }
 
