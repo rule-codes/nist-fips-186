@@ -41,6 +41,41 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
             #expect(verified == test.valid)
         }
 
+        @Test(arguments: Wycheproof.P384.ecdh)
+        func `Wycheproof ECDH P-384 vectors`(_ test: Wycheproof.Agreement) throws {
+            let key = try PrivateKey(rawRepresentation: hex(test.key))
+            let shared: [UInt8]?
+            do {
+                shared = try PublicKey(uncompressed: hex(test.point)).multiplied(by: key).x
+            } catch {
+                shared = nil
+            }
+            #expect(shared == (test.valid ? hex(test.secret) : nil))
+        }
+
+        @Test
+        func `the public key of RFC 6979 appendix A.2.6 is made from its private key, and both sides agree`() throws {
+            let scalar = hex(
+                "6b9d3dad2e1b8c1c05b19875b6659f4de23c3b667bf297ba9aa47740787137d896d5724e4c70a825f872c9ea60d2edf5"
+            )
+            let key = try PrivateKey(rawRepresentation: scalar)
+            #expect(key.publicKey.x == Self.x)
+            #expect(key.publicKey.y == Self.y)
+            #expect(key.rawRepresentation == scalar)
+            let other = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 48))
+            #expect(try other.publicKey.multiplied(by: key) == key.publicKey.multiplied(by: other))
+        }
+
+        @Test
+        func `a private key of zero, of n or of another length is refused`() throws {
+            let n = hex(
+                "ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973"
+            )
+            #expect(throws: Error.scalar) { try PrivateKey(rawRepresentation: n) }
+            #expect(throws: Error.scalar) { try PrivateKey(rawRepresentation: [UInt8](repeating: 0, count: 48)) }
+            #expect(throws: Error.scalarLength(32)) { try PrivateKey(rawRepresentation: [UInt8](repeating: 1, count: 32)) }
+        }
+
         @Test(arguments: [
             (
                 "sample",

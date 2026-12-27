@@ -18,6 +18,12 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
             self.y = y
         }
 
+        init(x: [UInt8], y: [UInt8], point: Point) {
+            self.x = x
+            self.y = y
+            self.point = point
+        }
+
         public init(uncompressed bytes: [UInt8]) throws(NIST.FIPS.`186`.ECDSA.P384.Error) {
             guard bytes.count == 97, bytes[0] == 0x04 else { throw .encoding }
             try self.init(x: Array(bytes.dropFirst().prefix(48)), y: Array(bytes.suffix(48)))
@@ -28,6 +34,14 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
 extension NIST.FIPS.`186`.ECDSA.P384.PublicKey {
 
     public var uncompressed: [UInt8] { [0x04] + x + y }
+
+    public func multiplied(
+        by key: NIST.FIPS.`186`.ECDSA.P384.PrivateKey
+    ) throws(NIST.FIPS.`186`.ECDSA.P384.Error) -> Self {
+        let affine = point.multiplied(by: key.scalar.marked).affine
+        let point = try NIST.FIPS.`186`.ECDSA.P384.Point(x: affine.x, y: affine.y)
+        return Self(x: affine.x.bigEndian, y: affine.y.bigEndian, point: point)
+    }
 
     public func isValidSignature(_ signature: NIST.FIPS.`186`.ECDSA.P384.Signature, for message: [UInt8]) -> Bool {
         let digest = [UInt8](bitPatterns: NIST.FIPS.`180`.SHA384.digest(message.span.bytes))

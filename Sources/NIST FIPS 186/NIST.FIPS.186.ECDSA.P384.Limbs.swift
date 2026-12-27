@@ -1,3 +1,5 @@
+internal import CPU
+
 extension NIST.FIPS.`186`.ECDSA.P384 {
 
     @usableFromInline struct Limbs: Sendable, Hashable {
@@ -56,39 +58,86 @@ extension NIST.FIPS.`186`.ECDSA.P384.Limbs {
         }
     }
 
-    var isZero: Bool { l0 | l1 | l2 | l3 | l4 | l5 == 0 }
+    var union: UInt64 { l0 | l1 | l2 | l3 | l4 | l5 }
+
+    var isZero: Bool { union == 0 }
+
+    var marked: Self {
+        Self(
+            CPU.Secret.mark(l0),
+            CPU.Secret.mark(l1),
+            CPU.Secret.mark(l2),
+            CPU.Secret.mark(l3),
+            CPU.Secret.mark(l4),
+            CPU.Secret.mark(l5)
+        )
+    }
+
+    var released: Self {
+        Self(
+            CPU.Secret.release(l0),
+            CPU.Secret.release(l1),
+            CPU.Secret.release(l2),
+            CPU.Secret.release(l3),
+            CPU.Secret.release(l4),
+            CPU.Secret.release(l5)
+        )
+    }
+
+    var bigEndian: [UInt8] {
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(48)
+        for index in stride(from: 5, through: 0, by: -1) {
+            let word = self[index]
+            for shift in stride(from: 56, through: 0, by: -8) {
+                bytes.append(UInt8(truncatingIfNeeded: word >> shift))
+            }
+        }
+        return bytes
+    }
+
+    func selecting(_ other: Self, where mask: UInt64) -> Self {
+        Self(
+            l0 ^ (mask & (l0 ^ other.l0)),
+            l1 ^ (mask & (l1 ^ other.l1)),
+            l2 ^ (mask & (l2 ^ other.l2)),
+            l3 ^ (mask & (l3 ^ other.l3)),
+            l4 ^ (mask & (l4 ^ other.l4)),
+            l5 ^ (mask & (l5 ^ other.l5))
+        )
+    }
 
     func bit(_ index: Int) -> Bool {
         self[index / 64] &>> UInt64(truncatingIfNeeded: index) & 1 == 1
     }
 
-    func isLess(than other: Self) -> Bool {
-        for index in stride(from: 5, through: 0, by: -1) where self[index] != other[index] {
-            return self[index] < other[index]
-        }
-        return false
+    func mask(bit index: Int) -> UInt64 {
+        0 &- (self[index / 64] &>> UInt64(truncatingIfNeeded: index) & 1)
     }
 
-    func adding(_ other: Self) -> (sum: Self, carry: Bool) {
+    func isLess(than other: Self) -> Bool {
+        subtracting(other).borrow == 1
+    }
+
+    func reduced(below m: Self) -> Self {
+        let (difference, borrow) = subtracting(m)
+        return difference.selecting(self, where: 0 &- borrow)
+    }
+
+    func adding(_ other: Self) -> (sum: Self, carry: UInt64) {
         var sum = Self.zero
-        var carry = false
+        var carry: UInt64 = 0
         for index in 0..<6 {
-            let (partial, first) = self[index].addingReportingOverflow(other[index])
-            let (total, second) = partial.addingReportingOverflow(carry ? 1 : 0)
-            sum[index] = total
-            carry = first || second
+            (sum[index], carry) = NIST.FIPS.`186`.ECDSA.P256.Limbs.add(self[index], other[index], carry)
         }
         return (sum, carry)
     }
 
-    func subtracting(_ other: Self) -> (difference: Self, borrow: Bool) {
+    func subtracting(_ other: Self) -> (difference: Self, borrow: UInt64) {
         var difference = Self.zero
-        var borrow = false
+        var borrow: UInt64 = 0
         for index in 0..<6 {
-            let (partial, first) = self[index].subtractingReportingOverflow(other[index])
-            let (total, second) = partial.subtractingReportingOverflow(borrow ? 1 : 0)
-            difference[index] = total
-            borrow = first || second
+            (difference[index], borrow) = NIST.FIPS.`186`.ECDSA.P256.Limbs.subtract(self[index], other[index], borrow)
         }
         return (difference, borrow)
     }

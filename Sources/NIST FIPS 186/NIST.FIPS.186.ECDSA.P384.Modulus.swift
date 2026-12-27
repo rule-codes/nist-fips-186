@@ -1,6 +1,6 @@
 extension NIST.FIPS.`186`.ECDSA.P384 {
 
-    struct Modulus: Sendable {
+    struct Modulus: Sendable, NIST.FIPS.`186`.ECDSA.Field {
 
         let m: Limbs
 
@@ -35,45 +35,41 @@ extension NIST.FIPS.`186`.ECDSA.P384.Modulus {
     )
 
     func multiply(_ a: Limbs, _ b: Limbs) -> Limbs {
+        typealias Word = NIST.FIPS.`186`.ECDSA.P256.Limbs
         var t = Limbs.zero
         var t6: UInt64 = 0
         var t7: UInt64 = 0
         var carry: UInt64 = 0
-        var overflow = false
+        var overflow: UInt64 = 0
         for index in 0..<6 {
             let word = b[index]
             carry = 0
             for limb in 0..<6 {
-                (carry, t[limb]) = NIST.FIPS.`186`.ECDSA.P256.Limbs.multiplyAdd(a[limb], word, t[limb], carry)
+                (carry, t[limb]) = Word.multiplyAdd(a[limb], word, t[limb], carry)
             }
-            (t6, overflow) = t6.addingReportingOverflow(carry)
-            t7 = overflow ? 1 : 0
+            (t6, t7) = Word.add(t6, carry, 0)
 
             let q = t[0] &* inverse
-            (carry, _) = NIST.FIPS.`186`.ECDSA.P256.Limbs.multiplyAdd(q, m[0], t[0], 0)
+            (carry, _) = Word.multiplyAdd(q, m[0], t[0], 0)
             for limb in 1..<6 {
-                (carry, t[limb - 1]) = NIST.FIPS.`186`.ECDSA.P256.Limbs.multiplyAdd(q, m[limb], t[limb], carry)
+                (carry, t[limb - 1]) = Word.multiplyAdd(q, m[limb], t[limb], carry)
             }
-            (t[5], overflow) = t6.addingReportingOverflow(carry)
-            t6 = t7 &+ (overflow ? 1 : 0)
+            (t[5], overflow) = Word.add(t6, carry, 0)
+            t6 = t7 &+ overflow
         }
-        if t6 != 0 || !t.isLess(than: m) {
-            return t.subtracting(m).difference
-        }
-        return t
+        let (difference, borrow) = t.subtracting(m)
+        return difference.selecting(t, where: 0 &- (borrow & (t6 ^ 1)))
     }
 
     func add(_ a: Limbs, _ b: Limbs) -> Limbs {
         let (sum, carry) = a.adding(b)
-        if carry || !sum.isLess(than: m) {
-            return sum.subtracting(m).difference
-        }
-        return sum
+        let (difference, borrow) = sum.subtracting(m)
+        return difference.selecting(sum, where: 0 &- (borrow & (carry ^ 1)))
     }
 
     func subtract(_ a: Limbs, _ b: Limbs) -> Limbs {
         let (difference, borrow) = a.subtracting(b)
-        return borrow ? difference.adding(m).sum : difference
+        return difference.adding(Limbs.zero.selecting(m, where: 0 &- borrow)).sum
     }
 
     func montgomery(_ a: Limbs) -> Limbs {

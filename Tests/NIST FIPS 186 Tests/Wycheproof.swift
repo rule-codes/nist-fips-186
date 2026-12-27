@@ -18,6 +18,17 @@ enum Wycheproof {
         var testDescription: String { "\(id): \(comment)" }
     }
 
+    struct Agreement: Sendable, CustomTestStringConvertible {
+        let id: Int
+        let comment: String
+        let point: String
+        let key: String
+        let secret: String
+        let valid: Bool
+
+        var testDescription: String { "\(id): \(comment)" }
+    }
+
     enum P256 {}
 
     enum P384 {}

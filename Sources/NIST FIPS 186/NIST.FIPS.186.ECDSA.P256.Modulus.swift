@@ -1,6 +1,6 @@
 extension NIST.FIPS.`186`.ECDSA.P256 {
 
-    struct Modulus: Sendable {
+    struct Modulus: Sendable, NIST.FIPS.`186`.ECDSA.Field {
 
         let m: Limbs
 
