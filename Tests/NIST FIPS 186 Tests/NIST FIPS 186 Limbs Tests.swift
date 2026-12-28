@@ -70,6 +70,14 @@ extension NIST.FIPS.`186`.ECDSA.P256.PrivateKey {
     struct `Nonce Test` {
 
         @Test
+        func `wiped nonces hold no byte of the key's nonces`() {
+            var nonces = NIST.FIPS.`186`.ECDSA.P256.PrivateKey.Nonces(key: [UInt8](1...32), digest: [UInt8](1...32))
+            nonces.wipe()
+            #expect(nonces.k.allSatisfy { $0 == 0 })
+            #expect(nonces.v.allSatisfy { $0 == 0 })
+        }
+
+        @Test
         func `a nonce that makes s zero gives no signature`() throws {
             let key = try NIST.FIPS.`186`.ECDSA.P256.PrivateKey(
                 rawRepresentation: hex("c9afa9d845ba75166b5c215767b1d6934e50c3db36e89b127b8a622b120f6721")

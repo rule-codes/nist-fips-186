@@ -67,6 +67,16 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         }
 
         @Test
+        func `private keys are equal, and hash alike, exactly when their public keys are`() throws {
+            let one = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 48))
+            let same = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 48))
+            let other = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x43, count: 48))
+            #expect(one == same)
+            #expect(one != other)
+            #expect(Set([one, same, other]).count == 2)
+        }
+
+        @Test
         func `a private key of zero, of n or of another length is refused`() throws {
             let n = hex(
                 "ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973"

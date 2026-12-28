@@ -39,25 +39,13 @@ extension NIST.FIPS.`186`.ECDSA.P384.Limbs {
     static let zero = Self(0, 0, 0, 0, 0, 0)
 
     subscript(index: Int) -> UInt64 {
-        get {
-            switch index {
-            case 0: l0
-            case 1: l1
-            case 2: l2
-            case 3: l3
-            case 4: l4
-            default: l5
-            }
-        }
-        set {
-            switch index {
-            case 0: l0 = newValue
-            case 1: l1 = newValue
-            case 2: l2 = newValue
-            case 3: l3 = newValue
-            case 4: l4 = newValue
-            default: l5 = newValue
-            }
+        switch index {
+        case 0: l0
+        case 1: l1
+        case 2: l2
+        case 3: l3
+        case 4: l4
+        default: l5
         }
     }
 
@@ -125,11 +113,6 @@ extension NIST.FIPS.`186`.ECDSA.P384.Limbs {
 
     func isLess(than other: Self) -> Bool {
         subtracting(other).borrow == 1
-    }
-
-    func reduced(below m: Self) -> Self {
-        let (difference, borrow) = subtracting(m)
-        return difference.selecting(self, where: 0 &- borrow)
     }
 
     func adding(_ other: Self) -> (sum: Self, carry: UInt64) {
