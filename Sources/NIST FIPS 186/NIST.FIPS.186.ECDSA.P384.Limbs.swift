@@ -20,12 +20,16 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         }
 
         init(bigEndian bytes: [UInt8]) {
-            let leftmost = bytes.prefix(48)
-            func word(_ position: Int) -> UInt64 {
-                let end = max(leftmost.count - 8 * position, 0)
-                return leftmost[max(end - 8, 0)..<end].reduce(0) { $0 << 8 | UInt64($1) }
+            var rest = bytes.prefix(48).reversed().makeIterator()
+            func word() -> UInt64 {
+                var word: UInt64 = 0
+                for shift in stride(from: UInt64(0), to: 64, by: 8) {
+                    guard let byte = rest.next() else { break }
+                    word |= UInt64(byte) << shift
+                }
+                return word
             }
-            self.init(word(0), word(1), word(2), word(3), word(4), word(5))
+            self.init(word(), word(), word(), word(), word(), word())
         }
     }
 }
