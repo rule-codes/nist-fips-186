@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/NIST FIPS 186/NIST.FIPS.186.ECDSA.P256.PrivateKey.swift NIST.FIPS.`186`.ECDSA.P256.PrivateKey.init call",
-    "digest": "456586fc2a45c4ce",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.mark(bytes.span.bytes) adds no instruction and changes no value: it only records for `rule codes secrets` that the key's bytes are secret, so the program without the call gives the same result for every input.",
-    "writer": 11128
-  },
-  {
     "place": "Sources/NIST FIPS 186/NIST.FIPS.186.ECDSA.P256.PrivateKey.swift NIST.FIPS.`186`.ECDSA.P256.PrivateKey.signature call",
     "digest": "c8762796bd940705",
     "claim": "unnoticeable",
@@ -18,13 +11,6 @@
     "digest": "550c9a16bda87114",
     "claim": "unnoticeable",
     "reason": "nonces.wipe() only zeroes the local nonce state after the signature is computed; nothing reads it afterwards, so only the freed memory differs. That wipe() zeroes both arrays is tested.",
-    "writer": 11128
-  },
-  {
-    "place": "Sources/NIST FIPS 186/NIST.FIPS.186.ECDSA.P384.PrivateKey.swift NIST.FIPS.`186`.ECDSA.P384.PrivateKey.init call",
-    "digest": "a6f99d7e0e1cc0d2",
-    "claim": "unnoticeable",
-    "reason": "CPU.Secret.mark(bytes.span.bytes) adds no instruction and changes no value: it only records for `rule codes secrets` that the key's bytes are secret, so the program without the call gives the same result for every input.",
     "writer": 11128
   }
 ]
