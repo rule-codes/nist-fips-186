@@ -46,6 +46,7 @@ let package = Package(
                 .target(name: "NIST FIPS 186"),
                 .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "CPU", package: "cpu"),
             ],
             exclude: ["Fixtures"]
         ),

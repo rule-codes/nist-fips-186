@@ -1,3 +1,4 @@
+import CPU
 import NIST_FIPS_186
 import Testing
 
@@ -43,6 +44,8 @@ extension NIST.FIPS.`186`.ECDSA.P256.PublicKey {
             let key = try PrivateKey(rawRepresentation: hex(scalar))
             let other = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 32)).publicKey
             for product in [key.publicKey, other.multiplied(by: key)] {
+                CPU.Secret.release(product.x.span.bytes)
+                CPU.Secret.release(product.y.span.bytes)
                 #expect(try PublicKey(x: product.x, y: product.y) == product)
             }
         }
