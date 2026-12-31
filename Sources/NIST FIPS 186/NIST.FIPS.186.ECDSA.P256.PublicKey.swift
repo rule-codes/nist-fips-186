@@ -35,11 +35,9 @@ extension NIST.FIPS.`186`.ECDSA.P256.PublicKey {
 
     public var uncompressed: [UInt8] { [0x04] + x + y }
 
-    public func multiplied(
-        by key: NIST.FIPS.`186`.ECDSA.P256.PrivateKey
-    ) throws(NIST.FIPS.`186`.ECDSA.P256.Error) -> Self {
+    public func multiplied(by key: NIST.FIPS.`186`.ECDSA.P256.PrivateKey) -> Self {
         let affine = point.multiplied(by: key.scalar.marked).affine
-        let point = try NIST.FIPS.`186`.ECDSA.P256.Point(x: affine.x, y: affine.y)
+        let point = NIST.FIPS.`186`.ECDSA.P256.Point(multiple: affine)
         return Self(x: affine.x.bigEndian, y: affine.y.bigEndian, point: point)
     }
 

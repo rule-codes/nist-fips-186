@@ -63,7 +63,20 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
             #expect(key.publicKey.y == Self.y)
             #expect(key.rawRepresentation == scalar)
             let other = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 48))
-            #expect(try other.publicKey.multiplied(by: key) == key.publicKey.multiplied(by: other))
+            #expect(other.publicKey.multiplied(by: key) == key.publicKey.multiplied(by: other))
+        }
+
+        @Test(arguments: [
+            "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+            "6b9d3dad2e1b8c1c05b19875b6659f4de23c3b667bf297ba9aa47740787137d896d5724e4c70a825f872c9ea60d2edf5",
+            "ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52972",
+        ])
+        func `a product is the key that its coordinates are read as`(_ scalar: String) throws {
+            let key = try PrivateKey(rawRepresentation: hex(scalar))
+            let other = try PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 48)).publicKey
+            for product in [key.publicKey, other.multiplied(by: key)] {
+                #expect(try PublicKey(x: product.x, y: product.y) == product)
+            }
         }
 
         @Test

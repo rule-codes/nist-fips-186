@@ -79,9 +79,7 @@
         func `A point times a key makes the two coordinates`() throws {
             let key = try NIST.FIPS.`186`.ECDSA.P256.PrivateKey(rawRepresentation: Self.component)
             Self.record("NIST.FIPS.`186`.ECDSA.P256.PublicKey.multiplied(by:)", expected: 2) {
-                do throws(NIST.FIPS.`186`.ECDSA.P256.Error) {
-                    Benchmark.consume(try key.publicKey.multiplied(by: key))
-                } catch {}
+                Benchmark.consume(key.publicKey.multiplied(by: key))
             }
         }
     }

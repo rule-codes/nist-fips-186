@@ -18,7 +18,7 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
             let affine = Point.generator.multiplied(by: scalar).affine
             let x = affine.x.released
             let y = affine.y.released
-            self.publicKey = PublicKey(x: x.bigEndian, y: y.bigEndian, point: try Point(x: x, y: y))
+            self.publicKey = PublicKey(x: x.bigEndian, y: y.bigEndian, point: Point(multiple: (x, y)))
             self.held = CPU.Secret.Held(scalar)
         }
     }

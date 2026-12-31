@@ -36,6 +36,11 @@ extension NIST.FIPS.`186`.ECDSA.P384.Point {
         self.init(x: mx, y: my, z: f.one)
     }
 
+    init(multiple affine: (x: Limbs, y: Limbs)) {
+        let f = Self.field
+        self.init(x: f.montgomery(affine.x), y: f.montgomery(affine.y), z: f.one)
+    }
+
     func doubled() -> Self {
         let point = Self.field.doubled((x, y, z), b: Self.b)
         return Self(x: point.x, y: point.y, z: point.z)
