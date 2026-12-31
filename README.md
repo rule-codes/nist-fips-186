@@ -4,7 +4,7 @@ Use this package to check an ECDSA signature over the curve P-256 (FIPS 186-5, s
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
