@@ -1,5 +1,7 @@
 import Byte
 import CPU
+import ISO_8824_1
+import ISO_8825_1
 import NIST_FIPS_180
 import NIST_FIPS_186
 import Testing
@@ -14,6 +16,29 @@ extension NIST.FIPS.`186`.ECDSA.P384 {
         static let y = hex(
             "8015d9b72d7d57244ea8ef9ac0c621896708a59367f9dfb9f54ca84b3f1c9db1288b231c3ae0d4fe7344fd2533264720"
         )
+
+        static func signature(der bytes: [UInt8]) -> Signature? {
+            do {
+                let node = try ISO.`8825`.`1`.DER.parse(bytes)
+                let (r, s) = try ISO.`8825`.`1`.DER.sequence(node, identifier: .sequence) {
+                    (nodes: inout ISO.`8825`.`1`.Node.Collection.Iterator) throws(ISO.`8824`.`1`.Error) -> (ArraySlice<UInt8>, ArraySlice<UInt8>) in
+                    let r = try ArraySlice<UInt8>(derEncoded: &nodes)
+                    let s = try ArraySlice<UInt8>(derEncoded: &nodes)
+                    return (r, s)
+                }
+                return try Signature(r: Array(r), s: Array(s))
+            } catch {
+                return nil
+            }
+        }
+
+        @Test(arguments: Wycheproof.P384.sha256)
+        func `Wycheproof ECDSA P-384 SHA-256 vectors`(_ test: Wycheproof.Test) throws {
+            let key = try PublicKey(x: hex(test.x), y: hex(test.y))
+            let digest = NIST.FIPS.`180`.SHA256.digest(hex(test.message).map(Byte.init(_:))).bytes.map(\.underlying)
+            let verified = Self.signature(der: hex(test.signature)).map { key.isValidSignature($0, digest: digest) } ?? false
+            #expect(verified == test.valid)
+        }
 
         @Test(arguments: Wycheproof.P384.sha384)
         func `Wycheproof ECDSA P-384 SHA-384 vectors`(_ test: Wycheproof.Test) throws {
