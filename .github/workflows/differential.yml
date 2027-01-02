@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       inputs:
-        description: Random inputs for each algorithm; a million takes two runs, since one stops after two hours
+        description: Random inputs for each algorithm; a million takes four runs, since one stops after two hours
         type: number
-        default: 500000
+        default: 250000
       seed:
         description: Seed of an earlier run to repeat it; empty draws one
         type: string
